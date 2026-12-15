@@ -241,6 +241,11 @@ $('importAllFile').addEventListener('change', async (event) => {
   }
 });
 
+if (location.pathname.includes('/preview/')) {
+  $('previewFlag').hidden = false;
+  document.title = '稳稳向前 · 预览版';
+}
+
 renderSubjects();
 dateInput.value = localDateISO();
 $('trainingSource').value = '纸质题目';
