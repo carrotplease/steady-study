@@ -409,14 +409,29 @@ async function restoreNormalMode() {
   const date = planDateInput.value;
   const mode = plans.find(item => item.type === 'dayMode' && item.date === date);
   if (mode) await deleteRecord(STORES.plans, mode.id);
-  const lowTask = plans.find(item =>
-    item.type === 'task' && item.date === date && item.source === 'low-energy-template' && item.status !== 'done'
+
+  const lowTasks = plans.filter(item =>
+    item.type === 'task' && item.date === date &&
+    item.source === 'low-energy-template' && item.status !== 'done'
   );
-  if (lowTask) {
-    await putRecord(STORES.plans, { ...lowTask, status: 'backlog', originDate: date });
+  for (const task of lowTasks) {
+    await putRecord(STORES.plans, { ...task, status: 'backlog', originDate: date });
   }
+
+  const parkedTemplateTasks = plans.filter(item =>
+    item.type === 'task' && item.date === date &&
+    item.source === 'weekly-template' && item.status === 'backlog'
+  );
+  for (const task of parkedTemplateTasks) {
+    await putRecord(STORES.plans, { ...task, status: 'planned', updatedAt: new Date().toISOString() });
+  }
+
   await refreshAllData();
-  await createTemplateForDate(date);
+  const hasTemplate = plans.some(item =>
+    item.type === 'task' && item.date === date && item.source === 'weekly-template'
+  );
+  if (!hasTemplate) await createTemplateForDate(date);
+  else await refreshWorkspace();
 }
 
 $('generatePlanButton').addEventListener('click', () => createTemplateForDate(planDateInput.value));
@@ -613,7 +628,12 @@ $('wrongModule').addEventListener('change', () => {
   fillTopicSelects($('wrongModule').value, '', $('wrongCategory'), $('wrongKnowledge'));
 });
 $('wrongCategory').addEventListener('change', () => {
-  fillTopicSelects($('wrongModule').value, $('wrongCategory').value, $('wrongCategory'), $('wrongKnowledge'));
+  const categoryId = $('wrongCategory').value;
+  const select = $('wrongKnowledge');
+  select.replaceChildren();
+  addOption(select, '', categoryId ? '不细分到三级知识点' : '先选二级题型');
+  activeKnowledge(categoryId).forEach(topic => addOption(select, topic.id, topic.name));
+  select.disabled = !categoryId;
 });
 $('wrongFilterModule').addEventListener('change', renderWrongList);
 $('wrongFilterStatus').addEventListener('change', renderWrongList);
@@ -697,25 +717,11 @@ function initialize() {
   fillModuleSelect($('planTaskModule'));
   fillModuleSelect($('wrongModule'));
   fillModuleSelect($('wrongFilterModule'), true);
-  fillModuleSelect($('wrongCategory'), false);
   fillTopicSelects('', '', $('wrongCategory'), $('wrongKnowledge'));
 
   planDateInput.value = localDateISO();
   $('wrongDate').value = localDateISO();
   $('wrongNextReview').value = shiftDate(localDateISO(), 1);
-
-  $('wrongModule').addEventListener('change', () => {
-    fillTopicSelects($('wrongModule').value, '', $('wrongCategory'), $('wrongKnowledge'));
-  });
-  $('wrongCategory').addEventListener('change', () => {
-    const moduleId = $('wrongModule').value;
-    const categoryId = $('wrongCategory').value;
-    const select = $('wrongKnowledge');
-    select.replaceChildren();
-    addOption(select, '', categoryId ? '不细分到三级知识点' : '先选二级题型');
-    activeKnowledge(categoryId).forEach(topic => addOption(select, topic.id, topic.name));
-    select.disabled = !categoryId;
-  });
 
   ensureTopics().then(refreshWorkspace).catch(error => {
     setMessage('planMessage', `初始化失败：${error.message || '请刷新后重试'}`, 'error');
