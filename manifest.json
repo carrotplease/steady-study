@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "稳稳向前 · 每日执行",
+  "short_name": "稳稳向前",
+  "description": "每天记录执行、专注和复盘。简单、离线、只属于你。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f2eb",
+  "theme_color": "#f4f2eb",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
