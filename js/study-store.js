@@ -239,7 +239,10 @@ export async function importBackup(payload) {
       keysRequest.onsuccess = () => {
         const existing = new Set(keysRequest.result);
         for (const row of rows) {
-          if (!existing.has(row.id)) store.add(row);
+          if (!existing.has(row.id)) {
+            store.add(row);
+            existing.add(row.id);
+          }
         }
       };
       keysRequest.onerror = () => tx.abort();
