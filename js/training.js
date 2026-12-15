@@ -50,15 +50,23 @@ function showTaxonomyMessage(text, kind = 'info') {
 }
 
 function switchPage(pageName) {
-  const isTraining = pageName === 'training';
-  pageHome.hidden = isTraining;
-  pageTraining.hidden = !isTraining;
+  const pages = {
+    home: pageHome,
+    training: pageTraining,
+    plan: $('planPage'),
+    wrong: $('wrongPage')
+  };
+  if (!pages[pageName]) return;
+  Object.entries(pages).forEach(([name, page]) => {
+    page.hidden = name !== pageName;
+  });
   tabButtons.forEach((button) => {
     const active = button.dataset.pageTarget === pageName;
     button.setAttribute('aria-current', active ? 'page' : 'false');
   });
   window.scrollTo({ top: 0, behavior: 'auto' });
-  if (isTraining) refreshTrainingView();
+  if (pageName === 'training') refreshTrainingView();
+  window.dispatchEvent(new CustomEvent('app:pagechange', { detail: { pageName } }));
 }
 
 function appendTextElement(parent, tag, className, text) {
@@ -278,6 +286,10 @@ function renderRecords(records) {
         if (!window.confirm('确定删除这组训练记录吗？删除后无法撤销。')) return;
         try {
           await deleteRecord(STORES.sessions, record.id);
+          const linkedPlans = await getAllRecords(STORES.plans);
+          for (const plan of linkedPlans.filter(item => item.relatedSessionId === record.id)) {
+            await deleteRecord(STORES.plans, plan.id);
+          }
           if (editingId === record.id) resetTrainingForm();
           await refreshTrainingView();
           showMessage('训练记录已删除。', 'success');
@@ -453,6 +465,31 @@ function readInteger(id, label) {
   return value;
 }
 
+async function upsertImmediateReview(session) {
+  const existingPlans = await getAllRecords(STORES.plans);
+  const previous = existingPlans.find(item =>
+    item.type === 'task' && item.relatedSessionId === session.id
+  );
+  const topic = [session.categoryName, session.topicName]
+    .filter(Boolean).filter((value, index, arr) => arr.indexOf(value) === index).join(' / ');
+  const label = [subjectName(session.moduleId), topic].filter(Boolean).join(' · ');
+  const reminder = {
+    id: previous?.id || makeId('plan'),
+    type: 'task',
+    date: session.date,
+    title: `即时复盘：${label}`,
+    minutes: 10,
+    moduleId: session.moduleId,
+    kind: 'review',
+    status: previous?.status === 'done' ? 'done' : 'planned',
+    source: 'training-session',
+    relatedSessionId: session.id,
+    createdAt: previous?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  await putRecord(STORES.plans, reminder);
+}
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   showMessage('');
@@ -504,8 +541,21 @@ form.addEventListener('submit', async (event) => {
 
     validatePracticeSession(record);
     await putRecord(STORES.sessions, record);
+    let reminderSaved = true;
+    try {
+      await upsertImmediateReview(record);
+    } catch {
+      reminderSaved = false;
+    }
     resetTrainingForm();
-    showMessage(previous ? '这组训练已更新。' : '这组训练已保存到当前设备。记得留出 5–10 分钟即时复盘。', 'success');
+    showMessage(
+      !reminderSaved
+        ? '训练记录已保存，但即时复盘提醒没有成功创建；请到「计划复盘」里手动补一项。'
+        : previous
+          ? '这组训练已更新，即时复盘提醒也已同步。'
+          : '这组训练已保存，并自动安排了 10 分钟即时复盘。',
+      reminderSaved ? 'success' : 'error'
+    );
     await refreshTrainingView();
   } catch (error) {
     showMessage(error.message || '保存失败，请检查填写内容后重试。', 'error');
