@@ -8,6 +8,7 @@ const APP_SHELL = [
   './manifest.json',
   './styles/training.css',
   './js/study-store.js',
+  './js/topic-catalog.js',
   './js/training.js',
   './icon-192.png',
   './icon-512.png'
