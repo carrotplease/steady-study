@@ -330,6 +330,43 @@ async function updateTask(task, patch) {
   await refreshWorkspace();
 }
 
+async function upsertWrongReviewReminder(record) {
+  const allPlans = await getAllRecords(STORES.plans);
+  const previous = allPlans.find(item =>
+    item.type === 'task' && item.relatedWrongQuestionId === record.id
+  );
+  if (record.status === 'mastered' || record.status === 'archived') {
+    if (previous) await deleteRecord(STORES.plans, previous.id);
+    return;
+  }
+  const date = record.nextReviewAt || localDateISO();
+  const topic = [record.categoryName, record.topicName]
+    .filter(Boolean).filter((value, index, arr) => arr.indexOf(value) === index).join(' / ');
+  const label = record.questionTitle || topic || subjectName(record.moduleId);
+  const reminder = {
+    id: previous?.id || makeId('plan'),
+    type: 'task',
+    date,
+    title: `重点错题复习：${label}`,
+    minutes: 10,
+    moduleId: record.moduleId,
+    kind: 'review',
+    status: previous?.date === date ? previous.status : 'planned',
+    source: 'wrong-review',
+    relatedWrongQuestionId: record.id,
+    createdAt: previous?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  await putRecord(STORES.plans, reminder);
+}
+
+async function deleteWrongReviewReminder(wrongId) {
+  const allPlans = await getAllRecords(STORES.plans);
+  for (const plan of allPlans.filter(item => item.relatedWrongQuestionId === wrongId)) {
+    await deleteRecord(STORES.plans, plan.id);
+  }
+}
+
 async function createTemplateForDate(date) {
   if (weekdayOf(date) === 1) {
     setMessage('planMessage', '周一是休息日，没有自动生成主任务。你可以按需添加 5–10 分钟轻回顾。');
@@ -571,10 +608,12 @@ function renderWrongList() {
       reopen.className = 'plan-action';
       reopen.textContent = '重新加入复习';
       reopen.addEventListener('click', async () => {
-        await putRecord(STORES.wrongQuestions, {
+        const reopened = {
           ...record, status: 'active', nextReviewAt: shiftDate(localDateISO(), 1),
           updatedAt: new Date().toISOString()
-        });
+        };
+        await putRecord(STORES.wrongQuestions, reopened);
+        await upsertWrongReviewReminder(reopened);
         await refreshWorkspace();
       });
       actions.appendChild(reopen);
@@ -586,6 +625,7 @@ function renderWrongList() {
     remove.addEventListener('click', async () => {
       if (!window.confirm('确定删除这条重点错题及其复习记录吗？')) return;
       await deleteRecord(STORES.wrongQuestions, record.id);
+      await deleteWrongReviewReminder(record.id);
       await refreshWorkspace();
     });
     actions.appendChild(remove);
@@ -601,26 +641,30 @@ async function recordReview(record, result) {
     result,
     reviewedAt: new Date().toISOString()
   }];
-  await putRecord(STORES.wrongQuestions, {
+  const updated = {
     ...record,
     reviewHistory: history,
     reviewCount: history.length,
     lastReviewedAt: new Date().toISOString(),
     nextReviewAt: shiftDate(today, result === 'success' ? 7 : 1),
     updatedAt: new Date().toISOString()
-  });
+  };
+  await putRecord(STORES.wrongQuestions, updated);
+  await upsertWrongReviewReminder(updated);
   await refreshWorkspace();
 }
 
 async function markMastered(record) {
   if (!hasTwoSeparatedSuccesses(record)) return;
   if (!window.confirm('这条错题已有至少两次不同日期的成功复述记录。确认标记为已掌握吗？如果还没有做过变式题，也可以继续保留在待复习列表。')) return;
-  await putRecord(STORES.wrongQuestions, {
+  const updated = {
     ...record,
     status: 'mastered',
     masteredAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
-  });
+  };
+  await putRecord(STORES.wrongQuestions, updated);
+  await deleteWrongReviewReminder(record.id);
   await refreshWorkspace();
 }
 
@@ -680,6 +724,7 @@ $('wrongForm').addEventListener('submit', async event => {
   }
   try {
     await putRecord(STORES.wrongQuestions, record);
+    await upsertWrongReviewReminder(record);
     $('wrongForm').reset();
     $('wrongDate').value = localDateISO();
     $('wrongNextReview').value = shiftDate(localDateISO(), 1);
