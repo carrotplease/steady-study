@@ -475,7 +475,10 @@ async function restoreNormalMode() {
     item.type === 'task' && item.date === date && item.source === 'weekly-template'
   );
   if (!hasTemplate) await createTemplateForDate(date);
-  else await refreshWorkspace();
+  else {
+    await refreshWorkspace();
+    setMessage('planMessage', '已恢复普通安排。此前放入待安排队列的任务仍保留，不会自动塞回今天。', 'success');
+  }
 }
 
 $('generatePlanButton').addEventListener('click', () => createTemplateForDate(planDateInput.value));
