@@ -292,8 +292,8 @@
     <footer class="footer">
       <span>数据只保存在这台设备的浏览器里</span>
       <div class="footer-actions">
-        <button class="text-btn" id="exportBtn">导出记录</button>
-        <button class="text-btn" id="importBtn">导入记录</button>
+        <button class="text-btn" id="exportBtn">导出每日记录</button>
+        <button class="text-btn" id="importBtn">导入每日记录</button>
         <button class="text-btn" id="clearBtn">清空当天</button>
       </div>
     </footer>
@@ -386,6 +386,19 @@
       </div>
       <div class="training-records" id="trainingRecords" aria-live="polite">
         <p class="training-empty">正在读取本机训练记录……</p>
+      </div>
+
+      <div class="training-section-head">
+        <h2>完整数据备份</h2>
+        <p>包含每日执行、训练记录，以及以后新增的计划和错题数据。</p>
+      </div>
+      <div class="training-backup-panel">
+        <p>建议每周导出一次，保存到自己的云盘或电脑。导入时采用合并方式，不覆盖本机已有记录。</p>
+        <div class="training-backup-actions">
+          <button type="button" class="training-backup-primary" id="exportAllBtn">导出全部数据</button>
+          <button type="button" class="training-backup-secondary" id="importAllBtn">导入完整备份</button>
+        </div>
+        <input type="file" id="importAllFile" accept="application/json,.json" hidden>
       </div>
       <div class="bottom-note"><strong>别忘了复盘：</strong>每组训练后留 5–10 分钟，弄清楚错因和列式过程。记录工具是为了帮助学习，不要让录入本身变成负担。</div>
     </section>
