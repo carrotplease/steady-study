@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="稳稳向前">
   <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles/training.css">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <title>稳稳向前 · 每日执行</title>
@@ -165,6 +166,12 @@
       </div>
     </header>
 
+    <nav class="app-tabs" aria-label="主导航">
+      <button class="app-tab" type="button" data-page-target="home" aria-current="page">首页</button>
+      <button class="app-tab" type="button" data-page-target="training" aria-current="false">专项训练</button>
+    </nav>
+
+    <div id="homePage">
     <section class="hero">
       <div class="eyebrow">ONE DAY AT A TIME · 30 DAY RESET</div>
       <h1>把今天，<br>踏踏实实过好。</h1>
@@ -291,6 +298,97 @@
       </div>
     </footer>
     <input class="hidden-input" type="file" id="importFile" accept="application/json,.json">
+    </div>
+
+    <section id="trainingPage" class="training-page" hidden aria-labelledby="trainingTitle">
+      <header class="training-hero">
+        <div class="eyebrow">PRACTICE · RECORD · REVIEW</div>
+        <h1 id="trainingTitle">专项训练</h1>
+        <p>纸质题目也可以轻松记录。记下每组训练的数量、正确率和用时，不需要逐题录入。</p>
+      </header>
+
+      <div class="training-summary" aria-label="训练概览">
+        <div class="training-stat"><div class="training-stat-label">训练组数</div><div class="training-stat-value" id="trainingSessionCount">0</div></div>
+        <div class="training-stat"><div class="training-stat-label">累计题数</div><div class="training-stat-value" id="trainingQuestionCount">0</div></div>
+        <div class="training-stat"><div class="training-stat-label">总体正确率</div><div class="training-stat-value" id="trainingAccuracy">—</div></div>
+        <p class="training-stat-hint" id="trainingAccuracyHint">录入训练后显示；按已答题数加权计算。</p>
+      </div>
+
+      <div class="training-section-head">
+        <h2>记录一组训练</h2>
+        <p>做完一组题后填写，通常一分钟左右。</p>
+      </div>
+      <div class="training-panel">
+        <form id="trainingForm">
+          <div class="training-form-grid">
+            <div class="training-field">
+              <label for="trainingDate">训练日期</label>
+              <input id="trainingDate" type="date" required>
+            </div>
+            <div class="training-field">
+              <label for="trainingModule">行测模块</label>
+              <select id="trainingModule" required></select>
+            </div>
+            <div class="training-field full">
+              <label for="trainingTopic">题型 / 知识点</label>
+              <input id="trainingTopic" type="text" maxlength="80" placeholder="例如：工程问题 / 合作完工">
+              <p class="training-help">可以填写二级题型、三级知识点，暂时不熟悉分类时也可以留空。</p>
+            </div>
+            <div class="training-field">
+              <label for="trainingType">训练方式</label>
+              <select id="trainingType">
+                <option>基础巩固</option>
+                <option selected>专项练习</option>
+                <option>限时训练</option>
+                <option>套题训练</option>
+              </select>
+            </div>
+            <div class="training-field">
+              <label for="trainingSource">题目来源</label>
+              <select id="trainingSource">
+                <option selected>纸质题目</option>
+                <option>粉笔</option>
+                <option>其他来源</option>
+              </select>
+            </div>
+            <div class="training-field">
+              <label for="trainingTotal">总题数</label>
+              <input id="trainingTotal" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 20" required>
+            </div>
+            <div class="training-field">
+              <label for="trainingCorrect">正确数</label>
+              <input id="trainingCorrect" type="number" min="0" step="1" inputmode="numeric" placeholder="例如 14" required>
+            </div>
+            <div class="training-field">
+              <label for="trainingWrong">错误数</label>
+              <input id="trainingWrong" type="number" min="0" step="1" inputmode="numeric" placeholder="例如 6" required>
+            </div>
+            <div class="training-field">
+              <label for="trainingDuration">用时（分钟）</label>
+              <input id="trainingDuration" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例如 25">
+            </div>
+            <div class="training-field full">
+              <p class="training-help">未答数由系统自动计算：总题数 − 正确数 − 错误数。正确率只按已答题数计算。</p>
+            </div>
+            <div class="training-field full">
+              <label for="trainingNotes">简单复盘（选填）</label>
+              <textarea id="trainingNotes" maxlength="500" placeholder="例如：工程问题会列基础式，遇到交替工作还容易乱……"></textarea>
+            </div>
+          </div>
+          <button class="training-save" type="submit">保存这组训练</button>
+          <p class="training-message" id="trainingMessage" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+
+      <div class="training-section-head">
+        <h2>最近训练记录</h2>
+        <p>显示最近 12 组，数据保存在当前设备。</p>
+      </div>
+      <div class="training-records" id="trainingRecords" aria-live="polite">
+        <p class="training-empty">正在读取本机训练记录……</p>
+      </div>
+      <div class="bottom-note"><strong>别忘了复盘：</strong>每组训练后留 5–10 分钟，弄清楚错因和列式过程。记录工具是为了帮助学习，不要让录入本身变成负担。</div>
+    </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -485,5 +583,6 @@
       renderAll();
     })();
   </script>
+  <script type="module" src="./js/training.js"></script>
 </body>
 </html>
