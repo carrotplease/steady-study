@@ -460,3 +460,260 @@
   .taxonomy-action { padding: 5px 6px; }
   .training-filter-panel { padding: 11px; }
 }
+
+
+/* Planning and review workspace */
+.app-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.app-tab {
+  min-width: 0;
+  padding: 0 5px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.workspace-page { padding-bottom: 38px; }
+.plan-date-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 254, 250, .8);
+}
+.plan-date-panel .training-field { min-width: 0; }
+.plan-date-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.plan-date-actions button {
+  min-height: 37px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plan-date-actions #generatePlanButton {
+  background: var(--green-dark);
+  color: #fff;
+  border-color: var(--green-dark);
+}
+.plan-day-notice {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--gold-soft);
+  color: #80694e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.plan-summary { margin-top: 13px; }
+.plan-summary .training-stat-value { font-size: clamp(20px, 4.8vw, 26px); }
+.plan-action-row {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+.plan-mode-button {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #d8e2d6;
+  border-radius: 11px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.plan-mode-button.secondary {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--muted);
+}
+.plan-task-list,
+.wrong-question-list {
+  display: grid;
+  gap: 9px;
+}
+.plan-task-card,
+.wrong-card {
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--paper);
+  box-shadow: 0 5px 16px rgba(45, 59, 48, .025);
+}
+.plan-task-card.is-done {
+  background: #f9faf6;
+  border-color: #e3e9df;
+}
+.plan-task-top,
+.wrong-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.plan-task-title {
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 720;
+  overflow-wrap: anywhere;
+}
+.plan-task-time {
+  flex: 0 0 auto;
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.plan-task-meta,
+.plan-task-complete {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.plan-task-complete { color: var(--green-dark); font-weight: 700; }
+.plan-task-card.is-done .plan-task-title {
+  color: #87928a;
+  text-decoration: line-through;
+  text-decoration-color: #b6c0b4;
+}
+.plan-task-actions,
+.wrong-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid #f0efe8;
+}
+.plan-action {
+  min-height: 30px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.plan-action.danger { color: #956052; }
+.backlog-card {
+  background: #faf8f2;
+  border-style: dashed;
+}
+.plan-add-manager { margin-top: 20px; }
+.plan-rules-note {
+  margin-top: 20px;
+  padding: 15px 16px;
+  border-radius: 15px;
+  background: var(--gold-soft);
+  color: #80694e;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.plan-rules-note strong { color: #6d563e; }
+.plan-rules-note p { margin: 6px 0 0; }
+
+.wrong-card-subject {
+  color: var(--green-dark);
+  font-size: 11px;
+}
+.wrong-card-date {
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.wrong-card-title {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.wrong-card-topic {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.wrong-reason-pill {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: #80694e;
+  font-size: 9px;
+  font-weight: 750;
+}
+.wrong-card-label {
+  margin: 11px 0 3px;
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 750;
+}
+.wrong-card-copy {
+  margin: 0;
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wrong-card-meta {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.wrong-card.is-mastered {
+  background: #f8faf6;
+  border-color: #dfe8dc;
+}
+.wrong-card.is-mastered .wrong-card-title { color: #718176; }
+.wrong-filter-panel { margin-top: 2px; }
+#planPage .training-field input,
+#planPage .training-field select,
+#wrongPage .training-field input,
+#wrongPage .training-field select,
+#wrongPage .training-field textarea {
+  min-height: 42px;
+}
+#wrongPage .training-field textarea { min-height: 82px; }
+#wrongPage .training-summary { margin-bottom: 19px; }
+
+@media (min-width: 640px) {
+  .plan-date-panel { grid-template-columns: minmax(220px, 300px) auto; justify-content: space-between; }
+  .plan-date-actions { flex-direction: row; }
+  .plan-date-actions button { min-width: 100px; }
+  .plan-task-actions,
+  .wrong-card-actions { justify-content: flex-start; }
+}
+@media (max-width: 390px) {
+  body { padding-left: 12px; padding-right: 12px; }
+  .app-tabs { gap: 4px; padding: 4px; }
+  .app-tab { min-height: 38px; padding: 0 2px; font-size: 10px; }
+  .plan-date-panel { grid-template-columns: minmax(0, 1fr); }
+  .plan-date-actions { flex-direction: row; }
+  .plan-date-actions button { flex: 1; }
+  .plan-action-row { flex-direction: column; }
+  .plan-mode-button { width: 100%; }
+  .training-form-grid { gap: 11px 8px; }
+}
