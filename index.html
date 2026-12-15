@@ -169,7 +169,9 @@
 
     <nav class="app-tabs" aria-label="主导航">
       <button class="app-tab" type="button" data-page-target="home" aria-current="page">首页</button>
-      <button class="app-tab" type="button" data-page-target="training" aria-current="false">专项训练</button>
+      <button class="app-tab" type="button" data-page-target="training" aria-current="false">训练</button>
+      <button class="app-tab" type="button" data-page-target="plan" aria-current="false">计划复盘</button>
+      <button class="app-tab" type="button" data-page-target="wrong" aria-current="false">重点错题</button>
     </nav>
 
     <div id="homePage">
@@ -483,6 +485,201 @@
       </div>
       <div class="bottom-note"><strong>别忘了复盘：</strong>每组训练后留 5–10 分钟，弄清楚错因和列式过程。记录工具是为了帮助学习，不要让录入本身变成负担。</div>
     </section>
+
+    <section id="planPage" class="training-page workspace-page" hidden aria-labelledby="planTitle">
+      <header class="training-hero">
+        <div class="eyebrow">PLAN · REVIEW · RECOVER</div>
+        <h1 id="planTitle">学习计划</h1>
+        <p>计划是用来安排注意力的，不是用来惩罚自己的。没完成的任务进入待安排，不自动挤到明天。</p>
+      </header>
+
+      <div class="plan-date-panel">
+        <div class="training-field">
+          <label for="planDate">查看日期</label>
+          <input type="date" id="planDate">
+        </div>
+        <div class="plan-date-actions">
+          <button type="button" id="planTodayButton">今天</button>
+          <button type="button" id="generatePlanButton">生成当日建议</button>
+        </div>
+      </div>
+
+      <div id="planDayNotice" class="plan-day-notice"></div>
+
+      <div class="training-summary plan-summary">
+        <div class="training-stat"><div class="training-stat-label">今日安排</div><div class="training-stat-value" id="planTaskCount">0</div></div>
+        <div class="training-stat"><div class="training-stat-label">已完成</div><div class="training-stat-value" id="planDoneCount">0</div></div>
+        <div class="training-stat"><div class="training-stat-label">预计用时</div><div class="training-stat-value" id="planMinutes">0</div></div>
+        <p class="training-stat-hint" id="planSummaryHint">复盘时间包含在安排中，不是剩余时间。</p>
+      </div>
+
+      <div class="plan-action-row">
+        <button type="button" class="plan-mode-button" id="lowEnergyButton">切换为低能量日 · 约20分钟</button>
+        <button type="button" class="plan-mode-button secondary" id="clearPlanModeButton">恢复普通安排</button>
+      </div>
+
+      <div class="training-section-head">
+        <h2>当天安排</h2>
+        <p>训练后即时复盘 5–10 分钟；每日收尾 10 分钟。</p>
+      </div>
+      <div class="plan-task-list" id="planTaskList">
+        <p class="training-empty">正在读取当天计划……</p>
+      </div>
+
+      <details class="training-taxonomy-manager plan-add-manager">
+        <summary>
+          <span><strong>添加一项任务</strong><small>按课程、练习、记忆或复盘自由安排</small></span>
+          <span class="taxonomy-summary-mark">＋</span>
+        </summary>
+        <div class="taxonomy-manager-body">
+          <div class="training-form-grid">
+            <div class="training-field full">
+              <label for="planTaskTitle">任务内容</label>
+              <input id="planTaskTitle" type="text" maxlength="100" placeholder="例如：数量关系·工程问题基础题巩固">
+            </div>
+            <div class="training-field">
+              <label for="planTaskMinutes">预计分钟数</label>
+              <input id="planTaskMinutes" type="number" min="1" max="300" value="30">
+            </div>
+            <div class="training-field">
+              <label for="planTaskModule">所属模块</label>
+              <select id="planTaskModule"><option value="">不指定模块</option></select>
+            </div>
+            <div class="training-field full">
+              <label for="planTaskKind">任务类型</label>
+              <select id="planTaskKind">
+                <option value="study">学习 / 练习</option>
+                <option value="review">即时复盘 / 错题回顾</option>
+                <option value="wrap">每日收尾</option>
+                <option value="other">其他</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="training-save" id="addPlanTaskButton">添加到所选日期</button>
+          <p class="training-message" id="planMessage" role="status" aria-live="polite" hidden></p>
+        </div>
+      </details>
+
+      <div class="training-section-head">
+        <h2>待安排队列</h2>
+        <p>这里收纳主动放入待安排的任务，不会自动排到次日。</p>
+      </div>
+      <div class="plan-task-list" id="planBacklogList">
+        <p class="training-empty">暂无待安排任务。</p>
+      </div>
+
+      <div class="plan-rules-note">
+        <strong>固定节奏</strong>
+        <p>周一休息；周二、周四巩固数量关系；周三、周六练资料分析；周五言语与政治维护；周日留 30–45 分钟做周复盘。</p>
+        <p>学校期末周（2026年12月28日—2027年1月3日）自动采用低负荷建议；低能量日可缩减为 5 道基础题加复盘。</p>
+      </div>
+    </section>
+
+    <section id="wrongPage" class="training-page workspace-page" hidden aria-labelledby="wrongTitle">
+      <header class="training-hero">
+        <div class="eyebrow">IMPORTANT ERRORS · REVIEW AGAIN</div>
+        <h1 id="wrongTitle">重点错题</h1>
+        <p>只收录值得反复看的错题，不要求每道题都录入。记录错因、正确思路和下次复习时间。</p>
+      </header>
+
+      <div class="training-summary">
+        <div class="training-stat"><div class="training-stat-label">重点错题</div><div class="training-stat-value" id="wrongTotalCount">0</div></div>
+        <div class="training-stat"><div class="training-stat-label">待复习</div><div class="training-stat-value" id="wrongDueCount">0</div></div>
+        <div class="training-stat"><div class="training-stat-label">已掌握</div><div class="training-stat-value" id="wrongMasteredCount">0</div></div>
+        <p class="training-stat-hint">复习结果由你确认；系统不凭一次答对自动判定掌握。</p>
+      </div>
+
+      <div class="training-section-head">
+        <h2>收录一条重点错题</h2>
+        <p>可以只写题目关键词，不必把整道题抄进来。</p>
+      </div>
+      <div class="training-panel">
+        <form id="wrongForm">
+          <div class="training-form-grid">
+            <div class="training-field">
+              <label for="wrongDate">做题日期</label>
+              <input id="wrongDate" type="date" required>
+            </div>
+            <div class="training-field">
+              <label for="wrongModule">行测模块</label>
+              <select id="wrongModule" required></select>
+            </div>
+            <div class="training-field">
+              <label for="wrongCategory">二级题型</label>
+              <select id="wrongCategory" disabled><option value="">先选择模块</option></select>
+            </div>
+            <div class="training-field">
+              <label for="wrongKnowledge">三级知识点（选填）</label>
+              <select id="wrongKnowledge" disabled><option value="">先选二级题型</option></select>
+            </div>
+            <div class="training-field full">
+              <label for="wrongTitleInput">题目关键词 / 来源页码</label>
+              <input id="wrongTitleInput" type="text" maxlength="120" placeholder="例如：工程问题·甲乙合作，练习册第32页第6题">
+            </div>
+            <div class="training-field full">
+              <label for="wrongReason">主要错因</label>
+              <select id="wrongReason">
+                <option value="知识点不熟">知识点不熟</option>
+                <option value="不会列式 / 不会转化">不会列式 / 不会转化</option>
+                <option value="题意理解偏差">题意理解偏差</option>
+                <option value="计算失误">计算失误</option>
+                <option value="方法选择不当">方法选择不当</option>
+                <option value="时间不足 / 取舍失当">时间不足 / 取舍失当</option>
+                <option value="粗心 / 审题遗漏">粗心 / 审题遗漏</option>
+                <option value="蒙对但不确定">蒙对但不确定</option>
+              </select>
+            </div>
+            <div class="training-field full">
+              <label for="wrongCause">具体卡在哪里？</label>
+              <textarea id="wrongCause" maxlength="600" placeholder="例如：知道是工程问题，但没有把总工作量统一，交替工作时列式混乱……"></textarea>
+            </div>
+            <div class="training-field full">
+              <label for="wrongSolution">正确思路 / 关键步骤</label>
+              <textarea id="wrongSolution" maxlength="800" placeholder="写下下次遇到同类题时，第一步应该怎么做……"></textarea>
+            </div>
+            <div class="training-field">
+              <label for="wrongNextReview">下次复习日期</label>
+              <input id="wrongNextReview" type="date" required>
+            </div>
+            <div class="training-field">
+              <label for="wrongSource">来源</label>
+              <select id="wrongSource">
+                <option>纸质题目</option>
+                <option>粉笔</option>
+                <option>其他来源</option>
+              </select>
+            </div>
+          </div>
+          <button class="training-save" type="submit">保存重点错题</button>
+          <p class="training-message" id="wrongMessage" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+
+      <div class="training-section-head">
+        <h2>复习清单</h2>
+        <p>到期错题优先处理，未掌握的可以明天再复习。</p>
+      </div>
+      <div class="training-filter-panel wrong-filter-panel">
+        <div class="training-filter-grid">
+          <div class="training-field">
+            <label for="wrongFilterModule">行测模块</label>
+            <select id="wrongFilterModule"><option value="">全部模块</option></select>
+          </div>
+          <div class="training-field">
+            <label for="wrongFilterStatus">复习状态</label>
+            <select id="wrongFilterStatus">
+              <option value="active">待复习</option>
+              <option value="due">已到期</option>
+              <option value="mastered">已掌握</option>
+              <option value="all">全部</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="wrong-question-list" id="wrongQuestionList">
+        <p class="training-empty">正在读取重点错题……</p>
+      </div>
+    </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -679,5 +876,6 @@
     })();
   </script>
   <script type="module" src="./js/training.js"></script>
+  <script type="module" src="./js/planner.js"></script>
 </body>
 </html>
