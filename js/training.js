@@ -154,6 +154,10 @@ function aggregate(records) {
   const answered = records.reduce((sum, item) => sum + Number(item.correct || 0) + Number(item.wrong || 0), 0);
   const correct = records.reduce((sum, item) => sum + Number(item.correct || 0), 0);
   const wrong = records.reduce((sum, item) => sum + Number(item.wrong || 0), 0);
+  const timedAnswered = records.reduce((sum, item) =>
+    sum + (Number(item.durationSeconds || 0) > 0
+      ? Number(item.correct || 0) + Number(item.wrong || 0)
+      : 0), 0);
   const duration = records.reduce((sum, item) => sum + Number(item.durationSeconds || 0), 0);
   return {
     sessions: records.length,
@@ -163,7 +167,8 @@ function aggregate(records) {
     wrong,
     accuracy: answered ? correct / answered : null,
     completion: totalQuestions ? answered / totalQuestions : null,
-    averageSeconds: answered ? duration / answered : null
+    timedAnswered,
+    averageSeconds: timedAnswered ? duration / timedAnswered : null
   };
 }
 
@@ -173,7 +178,7 @@ function renderSummary(records) {
   $('trainingQuestionCount').textContent = String(stats.totalQuestions);
   $('trainingAccuracy').textContent = percentText(stats.accuracy);
   $('trainingAccuracyHint').textContent = stats.answered
-    ? `已答 ${stats.answered} 题 · 完成率 ${percentText(stats.completion)} · 平均 ${stats.averageSeconds.toFixed(1)} 秒/题`
+    ? `已答 ${stats.answered} 题 · 完成率 ${percentText(stats.completion)} · ${stats.averageSeconds === null ? '尚无有效用时数据' : `平均 ${stats.averageSeconds.toFixed(1)} 秒/题`}`
     : '录入训练后显示；正确率按已答题数加权计算';
 }
 
@@ -253,6 +258,9 @@ function renderRecords(records) {
       appendTextElement(card, 'p', 'training-record-detail', detail);
       appendTextElement(card, 'p', 'training-record-meta',
         `${record.source || '未注明来源'} · ${formatDuration(record.durationSeconds)}`);
+      if (record.topicNote && record.topicNote !== topic) {
+        appendTextElement(card, 'p', 'training-record-meta', `补充分类：${record.topicNote}`);
+      }
       if (record.notes) appendTextElement(card, 'p', 'training-record-notes', record.notes);
 
       const actions = document.createElement('div');
