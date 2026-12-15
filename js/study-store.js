@@ -92,6 +92,25 @@ export async function putRecord(storeName, record) {
   }
 }
 
+export async function putRecords(storeName, records) {
+  if (!STORE_NAMES.includes(storeName)) throw new Error('未知的数据表');
+  if (!Array.isArray(records) || records.some(record => !record || typeof record !== 'object' || !record.id)) {
+    throw new Error('批量写入的数据格式不正确');
+  }
+  if (!records.length) return [];
+  const db = await openStudyDB();
+  try {
+    const tx = db.transaction(storeName, 'readwrite');
+    const done = transactionDone(tx);
+    const objectStore = tx.objectStore(storeName);
+    records.forEach(record => objectStore.put(record));
+    await done;
+    return records;
+  } finally {
+    db.close();
+  }
+}
+
 export async function getRecord(storeName, id) {
   if (!STORE_NAMES.includes(storeName)) throw new Error('未知的数据表');
   const db = await openStudyDB();
