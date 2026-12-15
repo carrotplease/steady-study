@@ -385,6 +385,10 @@
               <input id="trainingDuration" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例如 25">
             </div>
             <div class="training-field full">
+              <label for="trainingTopicNote">补充题型说明（选填）</label>
+              <input id="trainingTopicNote" type="text" maxlength="80" placeholder="例如：教材里的自定义分类，或尚未归入目录的题目">
+            </div>
+            <div class="training-field full">
               <p class="training-help">未答数由系统自动计算：总题数 − 正确数 − 错误数。正确率只按已答题数计算。</p>
             </div>
             <div class="training-field full">
@@ -392,7 +396,10 @@
               <textarea id="trainingNotes" maxlength="500" placeholder="例如：工程问题会列基础式，遇到交替工作还容易乱……"></textarea>
             </div>
           </div>
-          <button class="training-save" type="submit">保存这组训练</button>
+          <div class="training-form-actions">
+            <button class="training-save" id="trainingSubmitButton" type="submit">保存这组训练</button>
+            <button class="training-cancel" id="cancelTrainingEdit" type="button" hidden>取消修改</button>
+          </div>
           <p class="training-message" id="trainingMessage" role="status" aria-live="polite" hidden></p>
         </form>
       </div>
