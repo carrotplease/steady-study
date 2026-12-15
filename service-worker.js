@@ -13,6 +13,7 @@ const APP_SHELL = [
   './js/training.js',
   './js/planner.js',
   './js/dashboard.js',
+  './js/timer.js',
   './icon-192.png',
   './icon-512.png'
 ];

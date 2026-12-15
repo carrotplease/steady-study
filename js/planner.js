@@ -111,68 +111,93 @@ function getDayMode(date) {
   return plans.find(item => item.type === 'dayMode' && item.date === date)?.mode || 'normal';
 }
 
-function plannedTemplates(date) {
+function plannedTemplates(date, focusModules = ['quantitative', 'data-analysis']) {
   const day = weekdayOf(date);
+  const [focusA, focusB] = focusModules;
   if (day === 1) return [];
 
   if (isFinalsWeek(date)) {
-    const moduleByDay = {
-      2: 'quantitative',
-      3: 'data-analysis',
-      4: 'quantitative',
-      5: 'verbal',
-      6: 'data-analysis',
-      0: 'logic'
-    };
-    const moduleId = moduleByDay[day];
+    const moduleId = day === 3 || day === 6 ? focusB : focusA;
     return [
-      {
-        title: `期末周轻量复习：${subjectName(moduleId)}基础题 / 知识点回顾`,
-        minutes: 25,
-        moduleId,
-        kind: 'study'
-      },
-      {
-        title: '当天简单收尾与记录',
-        minutes: 5,
-        kind: 'wrap'
-      }
+      { title: `期末周轻量复习：${subjectName(moduleId)}基础题 / 知识点回顾`, minutes: 25, moduleId, kind: 'study' },
+      { title: '当天简单收尾与记录', minutes: 5, kind: 'wrap' }
     ];
   }
 
   const weekly = {
     2: [
-      { title: '数量关系：已学题型基础巩固', minutes: 45, moduleId: 'quantitative', kind: 'study' },
-      { title: '政治理论 / 常识短时维护', minutes: 20, moduleId: 'politics', kind: 'study' },
+      { title: `${subjectName(focusA)}：已学题型基础巩固`, minutes: 45, moduleId: focusA, kind: 'study' },
+      { title: '政治理论：短时记忆与巩固（保温）', minutes: 20, moduleId: 'politics', kind: 'study' },
       { title: '每日收尾复盘', minutes: 10, kind: 'wrap' }
     ],
     3: [
-      { title: '资料分析：基础题与计算训练', minutes: 45, moduleId: 'data-analysis', kind: 'study' },
+      { title: `${subjectName(focusB)}：基础题与方法训练`, minutes: 45, moduleId: focusB, kind: 'study' },
       { title: '言语理解：成语 / 片段阅读维护', minutes: 20, moduleId: 'verbal', kind: 'study' },
       { title: '每日收尾复盘', minutes: 10, kind: 'wrap' }
     ],
     4: [
-      { title: '数量关系：巩固与变式练习', minutes: 45, moduleId: 'quantitative', kind: 'study' },
-      { title: '判断推理：易错知识点维护', minutes: 20, moduleId: 'logic', kind: 'study' },
+      { title: `${subjectName(focusA)}：巩固与变式练习`, minutes: 45, moduleId: focusA, kind: 'study' },
+      { title: '政治理论：短时记忆与巩固（保温）', minutes: 20, moduleId: 'politics', kind: 'study' },
       { title: '每日收尾复盘', minutes: 10, kind: 'wrap' }
     ],
     5: [
-      { title: '言语理解：专项练习', minutes: 35, moduleId: 'verbal', kind: 'study' },
+      { title: '言语理解：专项练习', minutes: 25, moduleId: 'verbal', kind: 'study' },
       { title: '政治理论：短时记忆与巩固', minutes: 20, moduleId: 'politics', kind: 'study' },
       { title: '每日收尾复盘', minutes: 10, kind: 'wrap' }
     ],
     6: [
-      { title: '资料分析：基础训练与速度巩固', minutes: 45, moduleId: 'data-analysis', kind: 'study' },
+      { title: `${subjectName(focusB)}：基础训练与速度巩固`, minutes: 45, moduleId: focusB, kind: 'study' },
       { title: '本周薄弱知识点回顾', minutes: 20, kind: 'review' },
       { title: '每日收尾复盘', minutes: 10, kind: 'wrap' }
     ],
     0: [
-      { title: '模块限时练习 / 小套题', minutes: 30, kind: 'study' },
+      { title: `本周测验：${subjectName(focusA)} + ${subjectName(focusB)}限时练习`, minutes: 35, moduleId: focusA, kind: 'exam' },
       { title: '本周深度复盘：错因、方法与下周调整', minutes: 35, kind: 'review' },
       { title: '每日收尾复盘', minutes: 10, kind: 'wrap' }
     ]
   };
   return weekly[day] || [];
+}
+
+async function getWeeklyFocus(date) {
+  const monday = weekStartISO(date);
+  const key = `weekly-focus-${monday}`;
+  const metaRows = await getAllRecords(STORES.meta);
+  const saved = metaRows.find(row => row.id === key);
+  if (saved?.modules?.length === 2) return saved;
+
+  const sessions = await getAllRecords(STORES.sessions);
+  const cutoff = shiftDate(monday, -14);
+  const recent = sessions.filter(row => row.date >= cutoff && row.date < monday);
+  const candidates = ['quantitative', 'logic', 'data-analysis', 'verbal'];
+  const stats = candidates.map(moduleId => {
+    const rows = recent.filter(row => row.moduleId === moduleId);
+    const answered = rows.reduce((n,row) => n + Number(row.correct||0) + Number(row.wrong||0),0);
+    const correct = rows.reduce((n,row) => n + Number(row.correct||0),0);
+    const timed = rows.filter(row => Number(row.durationSeconds||0)>0);
+    const timedAnswered = timed.reduce((n,row)=>n+Number(row.correct||0)+Number(row.wrong||0),0);
+    const seconds = timed.reduce((n,row)=>n+Number(row.durationSeconds||0),0);
+    return { moduleId, sessions: rows.length, answered, accuracy: answered ? correct/answered : null, speed: timedAnswered ? seconds/timedAnswered : null };
+  });
+  const qualified = stats.filter(row => row.sessions >= 2 && row.answered >= 20);
+  let modules = ['quantitative', 'data-analysis'];
+  let reason = '当前阶段默认重点：数量关系 + 资料分析；样本不足时不凭少量记录随意换模块。';
+  if (qualified.length >= 2) {
+    const maxSpeed = Math.max(...qualified.map(row => row.speed || 0), 1);
+    const ranked = qualified.map(row => ({
+      ...row,
+      risk: (1 - row.accuracy) * 0.65 + ((row.speed || 0) / maxSpeed) * 0.2 + (1 / Math.max(row.answered,1)) * 3 * 0.15
+    })).sort((a,b) => b.risk-a.risk);
+    modules = ranked.slice(0,2).map(row => row.moduleId);
+    reason = '根据最近两周的正确率、平均耗时和训练量，选出当前最值得投入的两个模块。';
+  } else if (qualified.length === 1) {
+    const first = qualified[0].moduleId;
+    modules = [first, candidates.find(id => id !== first && ['quantitative','data-analysis'].includes(id)) || 'data-analysis'];
+    reason = '目前只有一个模块达到有效样本量，暂时保留另一个阶段重点；继续积累数据后再调整。';
+  }
+  const row = { id:key, type:'weeklyFocus', weekStart:monday, modules, reason, sampleCount:recent.length, updatedAt:new Date().toISOString() };
+  await putRecord(STORES.meta,row);
+  return row;
 }
 
 function dayNotice(date) {
@@ -261,6 +286,19 @@ function renderWeekCalendar() {
     });
     root.appendChild(button);
   });
+}
+
+function renderWeeklyFocus(focus) {
+  const root = $('weeklyFocusModules');
+  if (!root) return;
+  root.replaceChildren();
+  (focus?.modules || ['quantitative','data-analysis']).forEach((moduleId,index) => {
+    const pill = document.createElement('span');
+    pill.className = index === 0 ? 'focus-pill focus-primary' : 'focus-pill';
+    pill.textContent = subjectName(moduleId);
+    root.appendChild(pill);
+  });
+  $('weeklyFocusHint').textContent = focus?.reason || '本周按当前阶段重点安排。';
 }
 
 function renderPlan() {
@@ -446,7 +484,9 @@ async function createTemplateForDate(date) {
     setMessage('planMessage', '这一天的建议任务已经生成过了，不会重复创建。你可以直接修改完成状态或添加新任务。');
     return;
   }
-  const template = plannedTemplates(date);
+  const focus = await getWeeklyFocus(date);
+  renderWeeklyFocus(focus);
+  const template = plannedTemplates(date, focus.modules);
   const now = new Date().toISOString();
   const rows = template.map(item => ({
     id: makeId('plan'),
@@ -835,8 +875,10 @@ async function refreshWorkspace() {
   try {
     await refreshAllData();
     renderPlan();
+    getWeeklyFocus(planDateInput.value || localDateISO()).then(renderWeeklyFocus).catch(()=>{});
     renderWrongSummary();
     renderWrongList();
+    window.dispatchEvent(new CustomEvent('study:datachange'));
   } catch (error) {
     setMessage('planMessage', `读取本机计划数据失败：${error.message || '请刷新后重试'}`, 'error');
   }

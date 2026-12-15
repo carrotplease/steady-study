@@ -172,6 +172,7 @@
       <button class="app-tab" type="button" data-page-target="training" aria-current="false"><span class="tab-icon">▤</span><span>训练</span></button>
       <button class="app-tab" type="button" data-page-target="plan" aria-current="false"><span class="tab-icon">▦</span><span>计划</span></button>
       <button class="app-tab" type="button" data-page-target="wrong" aria-current="false"><span class="tab-icon">↻</span><span>错题</span></button>
+      <button class="app-tab" type="button" data-page-target="mine" aria-current="false"><span class="tab-icon">♙</span><span>我的</span></button>
     </nav>
 
     <div id="homePage">
@@ -179,6 +180,7 @@
       <div class="eyebrow">ONE DAY AT A TIME · 30 DAY RESET</div>
       <h1>把今天，<br>踏踏实实过好。</h1>
       <p>不追求每天状态满分，只记录真实行动。<br>少想一点，多完成一点。</p>
+      <div class="exam-countdown"><span>距离考试还有</span><strong id="examDays">89</strong><span>天</span><span class="exam-clock" id="examClock">备考倒计时</span></div>
       <div class="date-panel">
         <div class="date-main">
           <div class="date-big" id="dateTitle">今天</div>
@@ -341,6 +343,25 @@
       <div class="training-module-overview" id="trainingModuleOverview"></div>
 
       <div class="training-section-head">
+        <h2>模块练习计时</h2>
+        <p>开始练习时启动，暂停或结束后会保留本次用时。</p>
+      </div>
+      <section class="practice-timer" aria-label="模块练习计时器">
+        <div class="timer-topline"><span id="timerModuleName">选择练习模块</span><span id="timerStatus">尚未开始</span></div>
+        <div class="timer-display" id="practiceTimerDisplay" aria-live="off">00:00:00</div>
+        <div class="timer-controls">
+          <select id="timerModuleSelect" aria-label="计时模块">
+            <option value="quantitative">数量关系</option><option value="data-analysis">资料分析</option>
+            <option value="verbal">言语理解</option><option value="logic">判断推理</option>
+            <option value="politics">政治理论</option><option value="general-knowledge">常识判断</option>
+          </select>
+          <button type="button" class="timer-primary" id="timerStartButton">开始计时</button>
+          <button type="button" class="timer-secondary" id="timerPauseButton" disabled>暂停</button>
+          <button type="button" class="timer-secondary" id="timerFinishButton" disabled>结束并带入记录</button>
+        </div>
+        <p class="timer-hint" id="timerHint">计时会在切换页面、锁屏或刷新后继续；结束后自动带入训练记录。</p>
+      </section>
+      <div class="training-section-head">
         <h2>记录一组训练</h2>
         <p>做完一组题后填写，通常一分钟左右。</p>
       </div>
@@ -500,6 +521,10 @@
         <p>计划是用来安排注意力的，不是用来惩罚自己的。没完成的任务进入待安排，不自动挤到明天。</p>
       </header>
 
+      <section class="weekly-focus-card" aria-label="本周重点模块">
+        <div><span class="overall-kicker">THIS WEEK'S FOCUS</span><h2>本周两个重点模块</h2><p id="weeklyFocusHint">根据当前阶段和近期训练情况安排。</p></div>
+        <div class="weekly-focus-pills" id="weeklyFocusModules"><span>数量关系</span><span>资料分析</span></div>
+      </section>
       <div class="planner-week-head">
         <div><strong>本周节奏</strong><span id="planWeekLabel">按周查看安排</span></div>
         <div class="planner-week-switch">
@@ -697,6 +722,29 @@
       <div class="wrong-question-list" id="wrongQuestionList">
         <p class="training-empty">正在读取重点错题……</p>
       </div>
+    </section>
+
+    <section id="minePage" class="training-page workspace-page" hidden aria-labelledby="mineTitle">
+      <header class="training-hero">
+        <div class="eyebrow">SETTINGS · BACKUP · EXAM DAY</div>
+        <h1 id="mineTitle">我的</h1>
+        <p>管理考试日期和本机学习数据。数据保存在当前设备和浏览器中。</p>
+      </header>
+      <section class="training-panel mine-settings">
+        <h2>考试日期</h2>
+        <p>首页倒计时和阶段计划会使用这个日期。</p>
+        <div class="training-field"><label for="examDateSetting">目标考试日期</label><input id="examDateSetting" type="date" value="2027-03-14"></div>
+        <button class="training-save" id="saveExamDateButton" type="button">保存考试日期</button>
+        <p class="training-message" id="examDateMessage" role="status" aria-live="polite" hidden></p>
+      </section>
+      <section class="training-panel mine-settings">
+        <h2>数据备份</h2>
+        <p>导出完整备份可以保存训练、错题、计划和每日记录；换设备前请先导出。</p>
+        <div class="training-backup-actions">
+          <button type="button" class="training-backup-primary" id="mineExportButton">导出全部数据</button>
+          <button type="button" class="training-backup-secondary" id="mineImportButton">导入完整备份</button>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -896,5 +944,6 @@
   <script type="module" src="./js/training.js"></script>
   <script type="module" src="./js/planner.js"></script>
   <script type="module" src="./js/dashboard.js"></script>
+  <script type="module" src="./js/timer.js"></script>
 </body>
 </html>

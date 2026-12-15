@@ -54,7 +54,8 @@ function switchPage(pageName) {
     home: pageHome,
     training: pageTraining,
     plan: $('planPage'),
-    wrong: $('wrongPage')
+    wrong: $('wrongPage'),
+    mine: $('minePage')
   };
   if (!pages[pageName]) return;
   Object.entries(pages).forEach(([name, page]) => {
@@ -190,6 +191,12 @@ function renderSummary(records) {
     : '录入训练后显示；正确率按已答题数加权计算';
 }
 
+function formatDuration(seconds) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return hours ? `${hours}小时${minutes}分` : `${minutes}分钟`;
+}
+
 function renderModuleOverview(records) {
   const root = $('trainingModuleOverview');
   root.replaceChildren();
@@ -206,6 +213,9 @@ function renderModuleOverview(records) {
     appendTextElement(card, 'p', 'module-stat-foot', stats.answered
       ? `已答 ${stats.answered} 题 · 对 ${stats.correct} · 错 ${stats.wrong}`
       : '尚无训练记录');
+    appendTextElement(card, 'p', 'module-stat-time', stats.sessions
+      ? `累计 ${formatDuration(stats.duration)} · ${stats.averageSeconds === null ? '暂无平均速度' : `平均 ${stats.averageSeconds.toFixed(1)} 秒/题`}`
+      : '累计用时 —');
     const bar = document.createElement('div');
     bar.className = 'module-stat-track';
     const fill = document.createElement('span');
@@ -577,6 +587,7 @@ form.addEventListener('submit', async (event) => {
 
     validatePracticeSession(record);
     await putRecord(STORES.sessions, record);
+    window.dispatchEvent(new CustomEvent('study:datachange'));
     let reminderSaved = true;
     try {
       await upsertImmediateReview(record);
@@ -710,6 +721,7 @@ $('importAllFile').addEventListener('change', async event => {
     const payload = JSON.parse(await file.text());
     if (!window.confirm('导入会合并备份中的数据。同一条记录不会重复导入，已有记录不会被覆盖。继续吗？')) return;
     await importBackup(payload);
+    window.dispatchEvent(new CustomEvent('study:datachange'));
     showMessage('完整备份已合并。页面即将刷新，以重新载入每日记录。', 'success');
     window.setTimeout(() => window.location.reload(), 800);
   } catch (error) {

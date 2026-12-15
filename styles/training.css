@@ -1244,3 +1244,55 @@ body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .overall-card { padding:16px; }
   .overall-progress-copy strong { font-size:27px; }
 }
+
+/* 0.7.0 — timer, weekly focus, exam countdown and persistent bottom navigation */
+body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+.app-tabs { position:fixed; z-index:50; left:50%; bottom:0; transform:translateX(-50%); width:min(100%,760px);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px;
+  margin:0; border:1px solid rgba(225,228,219,.9); border-bottom:0; border-radius:20px 20px 0 0;
+  background:rgba(255,254,250,.96); box-shadow:0 -8px 28px rgba(42,58,46,.09); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.app-tab { min-width:0; min-height:55px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:4px 1px; border:0; border-radius:12px; background:transparent; color:#7d897f; font-size:10px; font-weight:650; }
+.app-tab .tab-icon { font-size:21px; line-height:1; }
+.app-tab[aria-current="page"] { color:#37694c; background:#edf4ed; font-weight:800; }
+.exam-countdown { display:flex; align-items:center; gap:8px; margin-top:15px; padding:10px 13px; width:max-content; max-width:100%;
+  border:1px solid rgba(91,128,103,.18); border-radius:15px; background:rgba(255,254,250,.8); color:var(--muted); font-size:12px; }
+.exam-countdown strong { color:#2e9b70; font-size:28px; line-height:1; font-variant-numeric:tabular-nums; }
+.exam-clock { padding-left:8px; border-left:1px solid var(--line); font-size:10px; }
+.practice-timer { margin:0 0 22px; padding:18px; border:1px solid var(--line); border-radius:19px; background:linear-gradient(145deg,#f0f6f1,#fffefa); }
+.timer-topline { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:12px; }
+#timerStatus { color:#4b8964; font-weight:700; }
+.timer-display { margin:14px 0; text-align:center; color:var(--ink); font-size:clamp(34px,8vw,48px); font-weight:750; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
+.timer-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.timer-controls select { grid-column:1/-1; width:100%; min-height:42px; }
+.timer-controls button { min-height:42px; padding:8px 10px; border-radius:12px; font-size:12px; font-weight:700; }
+.timer-primary { border:1px solid #3e9165; background:#438e67; color:white; }
+.timer-secondary { border:1px solid var(--line); background:#fffefa; color:var(--ink); }
+.timer-secondary:disabled { opacity:.4; }
+.timer-hint { margin:10px 0 0; color:var(--muted); font-size:10px; line-height:1.55; }
+.module-stat-time { margin:6px 0 0; color:#55745f; font-size:10px; line-height:1.5; }
+.weekly-focus-card { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:8px 0 18px; padding:16px;
+  border:1px solid #e1e9df; border-radius:18px; background:#f5f8f3; }
+.weekly-focus-card h2 { margin:4px 0; font-size:17px; }
+.weekly-focus-card p { margin:0; max-width:420px; color:var(--muted); font-size:10px; line-height:1.5; }
+.weekly-focus-pills { display:flex; flex-direction:column; gap:6px; flex:0 0 auto; }
+.focus-pill { padding:7px 10px; border-radius:99px; background:#e5efe4; color:#4c7558; font-size:11px; font-weight:750; white-space:nowrap; }
+.focus-primary { background:#dcece0; color:#31744c; }
+.mine-settings { margin:16px 0; padding:18px; border:1px solid var(--line); border-radius:18px; background:var(--paper); }
+.mine-settings h2 { margin:0 0 7px; font-size:17px; }
+.mine-settings p { color:var(--muted); font-size:12px; line-height:1.6; }
+.mine-settings .training-field { margin:12px 0; }
+@media (min-width:800px) {
+  .app-tabs { width:min(100%,980px); padding-left:22px; padding-right:22px; }
+  body { padding-bottom:calc(112px + env(safe-area-inset-bottom)); }
+  .timer-controls { grid-template-columns:1.3fr 1fr 1fr 1.5fr; }
+  .timer-controls select { grid-column:auto; }
+  .weekly-focus-card { padding:20px 22px; }
+}
+@media (max-width:390px) {
+  .app-tabs { padding-left:5px; padding-right:5px; }
+  .app-tab { font-size:9px; min-height:51px; }
+  .app-tab .tab-icon { font-size:19px; }
+  .weekly-focus-card { align-items:flex-start; flex-direction:column; }
+  .weekly-focus-pills { flex-direction:row; }
+}
