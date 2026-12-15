@@ -1,3 +1,4 @@
+// 0.5.0 preview UI refresh: force installed preview clients to update cached HTML, CSS and modules.
 const IS_PREVIEW_PATH = self.location.pathname.includes('/preview/');
 // Share the existing v1 cache namespace in preview so the currently deployed legacy
 // service worker does not delete preview assets when it next activates.
