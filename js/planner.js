@@ -209,18 +209,78 @@ async function refreshAllData() {
   topics = topicRows;
 }
 
+function weekStartISO(iso) {
+  const date = dateFromISO(iso);
+  const offset = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - offset);
+  return localDateISO(date);
+}
+
+function shortWeekday(iso) {
+  return ['日', '一', '二', '三', '四', '五', '六'][weekdayOf(iso)];
+}
+
+function renderWeekCalendar() {
+  const selected = planDateInput.value || localDateISO();
+  const monday = weekStartISO(selected);
+  const today = localDateISO();
+  const days = Array.from({ length: 7 }, (_, index) => shiftDate(monday, index));
+  const first = dateFromISO(monday);
+  const last = dateFromISO(days[6]);
+  const formatMonthDay = date => `${date.getMonth() + 1}月${date.getDate()}日`;
+  $('planWeekLabel').textContent = `${formatMonthDay(first)} — ${formatMonthDay(last)}`;
+
+  const root = $('planWeekCalendar');
+  root.replaceChildren();
+  days.forEach(date => {
+    const dayTasks = tasksForDate(date);
+    const complete = dayTasks.filter(task => task.status === 'done').length;
+    const isRest = weekdayOf(date) === 1;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = [
+      'planner-day',
+      date === selected ? 'is-selected' : '',
+      date === today ? 'is-today' : '',
+      isRest ? 'is-rest' : '',
+      dayTasks.length && complete === dayTasks.length ? 'is-complete' : ''
+    ].filter(Boolean).join(' ');
+    appendText(button, 'span', 'planner-day-weekday', `周${shortWeekday(date)}`);
+    appendText(button, 'strong', 'planner-day-date', String(Number(date.slice(-2))));
+    const footer = isRest
+      ? '休息'
+      : dayTasks.length ? `${complete}/${dayTasks.length}项` : '未安排';
+    appendText(button, 'span', 'planner-day-foot', footer);
+    const marker = document.createElement('span');
+    marker.className = 'planner-day-marker';
+    marker.textContent = isRest ? '·' : dayTasks.length ? (complete === dayTasks.length ? '✓' : '•') : '';
+    button.appendChild(marker);
+    button.addEventListener('click', () => {
+      planDateInput.value = date;
+      refreshWorkspace();
+    });
+    root.appendChild(button);
+  });
+}
+
 function renderPlan() {
   const date = planDateInput.value || localDateISO();
   const tasks = tasksForDate(date);
+  const selectedDate = dateFromISO(date);
+  $('planSelectedDateTitle').textContent =
+    `${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日 · 周${shortWeekday(date)}`;
   const done = tasks.filter(task => task.status === 'done').length;
   const minutes = tasks.reduce((sum, task) => sum + Number(task.minutes || 0), 0);
   $('planTaskCount').textContent = String(tasks.length);
   $('planDoneCount').textContent = String(done);
   $('planMinutes').textContent = String(minutes);
+  const progress = tasks.length ? Math.round(done / tasks.length * 100) : 0;
   $('planSummaryHint').textContent = tasks.length
-    ? `完成进度 ${Math.round(done / tasks.length * 100)}% · 复盘已计入当日安排`
+    ? `完成进度 ${progress}% · 复盘已计入当日安排`
     : '暂无任务；可以生成建议或自行添加。';
+  $('planProgressBar').style.width = `${progress}%`;
   $('planDayNotice').textContent = dayNotice(date);
+  renderWeekCalendar();
 
   planList.replaceChildren();
   if (!tasks.length) {
@@ -486,6 +546,14 @@ $('planTodayButton').addEventListener('click', () => {
   planDateInput.value = localDateISO();
   refreshWorkspace();
 });
+$('planPrevWeekButton').addEventListener('click', () => {
+  planDateInput.value = shiftDate(planDateInput.value || localDateISO(), -7);
+  refreshWorkspace();
+});
+$('planNextWeekButton').addEventListener('click', () => {
+  planDateInput.value = shiftDate(planDateInput.value || localDateISO(), 7);
+  refreshWorkspace();
+});
 planDateInput.addEventListener('change', refreshWorkspace);
 $('lowEnergyButton').addEventListener('click', setLowEnergyMode);
 $('clearPlanModeButton').addEventListener('click', restoreNormalMode);
@@ -690,7 +758,21 @@ $('wrongCategory').addEventListener('change', () => {
   select.disabled = !categoryId;
 });
 $('wrongFilterModule').addEventListener('change', renderWrongList);
-$('wrongFilterStatus').addEventListener('change', renderWrongList);
+$('wrongFilterStatus').addEventListener('change', () => {
+  document.querySelectorAll('[data-wrong-status]').forEach(button => {
+    button.classList.toggle('is-active', button.dataset.wrongStatus === $('wrongFilterStatus').value);
+  });
+  renderWrongList();
+});
+document.querySelectorAll('[data-wrong-status]').forEach(button => {
+  button.addEventListener('click', () => {
+    $('wrongFilterStatus').value = button.dataset.wrongStatus;
+    document.querySelectorAll('[data-wrong-status]').forEach(item => {
+      item.classList.toggle('is-active', item === button);
+    });
+    renderWrongList();
+  });
+});
 
 $('wrongForm').addEventListener('submit', async event => {
   event.preventDefault();
@@ -738,6 +820,8 @@ $('wrongForm').addEventListener('submit', async event => {
     $('wrongForm').reset();
     $('wrongDate').value = localDateISO();
     $('wrongNextReview').value = shiftDate(localDateISO(), 1);
+    $('wrongDateDetail').value = $('wrongDate').value;
+    $('wrongReviewDateDetail').value = $('wrongNextReview').value;
     $('wrongSource').value = '纸质题目';
     fillTopicSelects('', '', $('wrongCategory'), $('wrongKnowledge'));
     setMessage('wrongMessage', '已保存。到复习日期时，这条错题会出现在待复习清单里。', 'success');
@@ -777,6 +861,15 @@ function initialize() {
   planDateInput.value = localDateISO();
   $('wrongDate').value = localDateISO();
   $('wrongNextReview').value = shiftDate(localDateISO(), 1);
+  $('wrongDateDetail').value = $('wrongDate').value;
+  $('wrongReviewDateDetail').value = $('wrongNextReview').value;
+
+  $('wrongDateDetail').addEventListener('change', () => {
+    if ($('wrongDateDetail').value) $('wrongDate').value = $('wrongDateDetail').value;
+  });
+  $('wrongReviewDateDetail').addEventListener('change', () => {
+    if ($('wrongReviewDateDetail').value) $('wrongNextReview').value = $('wrongReviewDateDetail').value;
+  });
 
   ensureTopics().then(refreshWorkspace).catch(error => {
     setMessage('planMessage', `初始化失败：${error.message || '请刷新后重试'}`, 'error');

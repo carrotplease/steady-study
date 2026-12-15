@@ -328,80 +328,70 @@
         <p>做完一组题后填写，通常一分钟左右。</p>
       </div>
       <div class="training-panel">
-        <form id="trainingForm">
-          <div class="training-form-grid">
-            <div class="training-field">
-              <label for="trainingDate">训练日期</label>
-              <input id="trainingDate" type="date" required>
-            </div>
-            <div class="training-field">
-              <label for="trainingModule">行测模块</label>
+        <form id="trainingForm" class="quick-training-form">
+          <input id="trainingDate" type="date" required hidden>
+          <div class="quick-entry-note"><span class="quick-entry-mark">01</span><span><strong>一组练习，快速记一下</strong><small>默认按今天、纸质题目记录；不需要逐题录入。</small></span></div>
+          <div class="quick-core-grid">
+            <div class="training-field full">
+              <label for="trainingModule">今天练了哪个模块？</label>
               <select id="trainingModule" required></select>
             </div>
             <div class="training-field">
-              <label for="trainingCategory">二级题型</label>
-              <select id="trainingCategory" disabled>
-                <option value="">先选择行测模块</option>
-              </select>
+              <label for="trainingTotal">这组共做了几题？</label>
+              <input id="trainingTotal" type="number" min="1" step="1" inputmode="numeric" placeholder="20" required>
             </div>
             <div class="training-field">
-              <label for="trainingKnowledge">三级知识点（选填）</label>
-              <select id="trainingKnowledge" disabled>
-                <option value="">先选择二级题型</option>
-              </select>
-            </div>
-            <div class="training-field full">
-              <p class="training-help">目录可以根据你的教材和实际刷题内容自行增补、改名或停用。现有目录只是可编辑的起始框架。</p>
-            </div>
-            <div class="training-field">
-              <label for="trainingType">训练方式</label>
-              <select id="trainingType">
-                <option>基础巩固</option>
-                <option selected>专项练习</option>
-                <option>限时训练</option>
-                <option>套题训练</option>
-              </select>
-            </div>
-            <div class="training-field">
-              <label for="trainingSource">题目来源</label>
-              <select id="trainingSource">
-                <option selected>纸质题目</option>
-                <option>粉笔</option>
-                <option>其他来源</option>
-              </select>
-            </div>
-            <div class="training-field">
-              <label for="trainingTotal">总题数</label>
-              <input id="trainingTotal" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 20" required>
-            </div>
-            <div class="training-field">
-              <label for="trainingCorrect">正确数</label>
-              <input id="trainingCorrect" type="number" min="0" step="1" inputmode="numeric" placeholder="例如 14" required>
-            </div>
-            <div class="training-field">
-              <label for="trainingWrong">错误数</label>
-              <input id="trainingWrong" type="number" min="0" step="1" inputmode="numeric" placeholder="例如 6" required>
-            </div>
-            <div class="training-field">
-              <label for="trainingDuration">用时（分钟）</label>
-              <input id="trainingDuration" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例如 25">
-            </div>
-            <div class="training-field full">
-              <label for="trainingTopicNote">补充题型说明（选填）</label>
-              <input id="trainingTopicNote" type="text" maxlength="80" placeholder="例如：教材里的自定义分类，或尚未归入目录的题目">
-            </div>
-            <div class="training-field full">
-              <p class="training-help">未答数由系统自动计算：总题数 − 正确数 − 错误数。正确率只按已答题数计算。</p>
-            </div>
-            <div class="training-field full">
-              <label for="trainingNotes">简单复盘（选填）</label>
-              <textarea id="trainingNotes" maxlength="500" placeholder="例如：工程问题会列基础式，遇到交替工作还容易乱……"></textarea>
+              <label for="trainingCorrect">答对了几题？</label>
+              <input id="trainingCorrect" type="number" min="0" step="1" inputmode="numeric" placeholder="14" required>
             </div>
           </div>
+          <label class="unanswered-toggle" for="trainingHasUnanswered"><input id="trainingHasUnanswered" type="checkbox"><span>这组有没来得及作答的题</span></label>
+          <div class="training-field unanswered-field" id="trainingUnansweredWrap" hidden>
+            <label for="trainingUnanswered">未答题数</label>
+            <input id="trainingUnanswered" type="number" min="0" step="1" inputmode="numeric" value="0" placeholder="0">
+          </div>
+          <div class="quick-calculation" id="trainingCalculation">填写题数后，系统自动计算错题数和正确率。</div>
           <div class="training-form-actions">
-            <button class="training-save" id="trainingSubmitButton" type="submit">保存这组训练</button>
+            <button class="training-save" id="trainingSubmitButton" type="submit">保存训练记录</button>
             <button class="training-cancel" id="cancelTrainingEdit" type="button" hidden>取消修改</button>
           </div>
+          <details class="training-more-details">
+            <summary>更多信息（题型、用时、复盘备注）</summary>
+            <div class="training-form-grid">
+              <div class="training-field">
+                <label for="trainingCategory">二级题型</label>
+                <select id="trainingCategory" disabled><option value="">先选择模块</option></select>
+              </div>
+              <div class="training-field">
+                <label for="trainingKnowledge">三级知识点</label>
+                <select id="trainingKnowledge" disabled><option value="">先选择二级题型</option></select>
+              </div>
+              <div class="training-field">
+                <label for="trainingType">训练方式</label>
+                <select id="trainingType"><option>基础巩固</option><option selected>专项练习</option><option>限时训练</option><option>套题训练</option></select>
+              </div>
+              <div class="training-field">
+                <label for="trainingSource">题目来源</label>
+                <select id="trainingSource"><option selected>纸质题目</option><option>粉笔</option><option>其他来源</option></select>
+              </div>
+              <div class="training-field">
+                <label for="trainingDuration">用时（分钟，可不填）</label>
+                <input id="trainingDuration" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例如 25">
+              </div>
+              <div class="training-field">
+                <label for="trainingTopicNote">自定义题型说明</label>
+                <input id="trainingTopicNote" type="text" maxlength="80" placeholder="选填">
+              </div>
+              <div class="training-field full">
+                <label for="trainingNotes">这组题有什么卡点？（选填）</label>
+                <textarea id="trainingNotes" maxlength="500" placeholder="例如：工程问题会列基础式，遇到交替工作还容易乱……"></textarea>
+              </div>
+              <div class="training-field full">
+                <label for="trainingDateDetail">训练日期</label>
+                <input id="trainingDateDetail" type="date">
+              </div>
+            </div>
+          </details>
           <p class="training-message" id="trainingMessage" role="status" aria-live="polite" hidden></p>
         </form>
       </div>
@@ -493,25 +483,31 @@
         <p>计划是用来安排注意力的，不是用来惩罚自己的。没完成的任务进入待安排，不自动挤到明天。</p>
       </header>
 
-      <div class="plan-date-panel">
-        <div class="training-field">
-          <label for="planDate">查看日期</label>
-          <input type="date" id="planDate">
-        </div>
-        <div class="plan-date-actions">
-          <button type="button" id="planTodayButton">今天</button>
-          <button type="button" id="generatePlanButton">生成当日建议</button>
+      <div class="planner-week-head">
+        <div><strong>本周节奏</strong><span id="planWeekLabel">按周查看安排</span></div>
+        <div class="planner-week-switch">
+          <button type="button" id="planPrevWeekButton" aria-label="上一周">‹</button>
+          <button type="button" id="planTodayButton">本周</button>
+          <button type="button" id="planNextWeekButton" aria-label="下一周">›</button>
         </div>
       </div>
-
+      <div class="planner-week-grid" id="planWeekCalendar" aria-label="一周计划"></div>
+      <input type="date" id="planDate" class="visually-hidden" aria-label="当前查看日期">
+      <div class="plan-selected-day">
+        <div><span class="plan-selected-kicker">SELECTED DAY</span><strong id="planSelectedDateTitle">今天</strong></div>
+        <button type="button" id="generatePlanButton">生成这一天的建议 <span>＋</span></button>
+      </div>
       <div id="planDayNotice" class="plan-day-notice"></div>
       <p class="training-message" id="planMessage" role="status" aria-live="polite" hidden></p>
 
-      <div class="training-summary plan-summary">
-        <div class="training-stat"><div class="training-stat-label">今日安排</div><div class="training-stat-value" id="planTaskCount">0</div></div>
-        <div class="training-stat"><div class="training-stat-label">已完成</div><div class="training-stat-value" id="planDoneCount">0</div></div>
-        <div class="training-stat"><div class="training-stat-label">预计用时</div><div class="training-stat-value" id="planMinutes">0</div></div>
-        <p class="training-stat-hint" id="planSummaryHint">复盘时间包含在安排中，不是剩余时间。</p>
+      <div class="plan-progress-card">
+        <div class="plan-progress-numbers">
+          <div><span>今日任务</span><strong id="planTaskCount">0</strong></div>
+          <div><span>已完成</span><strong id="planDoneCount">0</strong></div>
+          <div><span>预计时长</span><strong><span id="planMinutes">0</span><small>分钟</small></strong></div>
+        </div>
+        <div class="plan-progress-track"><span id="planProgressBar"></span></div>
+        <p id="planSummaryHint">复盘时间已经包含在计划里。</p>
       </div>
 
       <div class="plan-action-row">
@@ -589,91 +585,96 @@
         <p class="training-stat-hint">复习结果由你确认；系统不凭一次答对自动判定掌握。</p>
       </div>
 
-      <div class="training-section-head">
-        <h2>收录一条重点错题</h2>
-        <p>可以只写题目关键词，不必把整道题抄进来。</p>
+      <div class="wrong-hero-card">
+        <div><span class="wrong-hero-kicker">REVIEW FIRST</span><strong>先复习到期错题，再收录新的。</strong><p>只记值得反复看的题，不需要把整套题搬进来。</p></div>
+        <div class="wrong-hero-symbol">↺</div>
       </div>
-      <div class="training-panel">
-        <form id="wrongForm">
-          <div class="training-form-grid">
-            <div class="training-field">
-              <label for="wrongDate">做题日期</label>
-              <input id="wrongDate" type="date" required>
+      <details class="wrong-capture-panel">
+        <summary><span class="wrong-capture-plus">＋</span><span><strong>快速收录一条错题</strong><small>模块、题目关键词、错因，先记这三项就够了。</small></span></summary>
+        <div class="wrong-capture-body">
+          <form id="wrongForm">
+            <input id="wrongDate" type="date" required hidden>
+            <input id="wrongNextReview" type="date" required hidden>
+            <div class="quick-core-grid">
+              <div class="training-field">
+                <label for="wrongModule">所属模块</label>
+                <select id="wrongModule" required></select>
+              </div>
+              <div class="training-field">
+                <label for="wrongReason">主要错因（选填）</label>
+                <select id="wrongReason">
+                  <option value="">暂时不确定</option>
+                  <option value="知识点不熟">知识点不熟</option>
+                  <option value="不会列式 / 不会转化">不会列式 / 不会转化</option>
+                  <option value="题意理解偏差">题意理解偏差</option>
+                  <option value="计算失误">计算失误</option>
+                  <option value="方法选择不当">方法选择不当</option>
+                  <option value="时间不足 / 取舍失当">时间不足 / 取舍失当</option>
+                  <option value="粗心 / 审题遗漏">粗心 / 审题遗漏</option>
+                  <option value="蒙对但不确定">蒙对但不确定</option>
+                </select>
+              </div>
+              <div class="training-field full">
+                <label for="wrongTitleInput">题目关键词 / 页码</label>
+                <input id="wrongTitleInput" type="text" maxlength="120" required placeholder="例如：工程问题·甲乙交替工作，第32页第6题">
+              </div>
             </div>
-            <div class="training-field">
-              <label for="wrongModule">行测模块</label>
-              <select id="wrongModule" required></select>
-            </div>
-            <div class="training-field">
-              <label for="wrongCategory">二级题型</label>
-              <select id="wrongCategory" disabled><option value="">先选择模块</option></select>
-            </div>
-            <div class="training-field">
-              <label for="wrongKnowledge">三级知识点（选填）</label>
-              <select id="wrongKnowledge" disabled><option value="">先选二级题型</option></select>
-            </div>
-            <div class="training-field full">
-              <label for="wrongTitleInput">题目关键词 / 来源页码</label>
-              <input id="wrongTitleInput" type="text" maxlength="120" placeholder="例如：工程问题·甲乙合作，练习册第32页第6题">
-            </div>
-            <div class="training-field full">
-              <label for="wrongReason">主要错因</label>
-              <select id="wrongReason">
-                <option value="知识点不熟">知识点不熟</option>
-                <option value="不会列式 / 不会转化">不会列式 / 不会转化</option>
-                <option value="题意理解偏差">题意理解偏差</option>
-                <option value="计算失误">计算失误</option>
-                <option value="方法选择不当">方法选择不当</option>
-                <option value="时间不足 / 取舍失当">时间不足 / 取舍失当</option>
-                <option value="粗心 / 审题遗漏">粗心 / 审题遗漏</option>
-                <option value="蒙对但不确定">蒙对但不确定</option>
-              </select>
-            </div>
-            <div class="training-field full">
-              <label for="wrongCause">具体卡在哪里？</label>
-              <textarea id="wrongCause" maxlength="600" placeholder="例如：知道是工程问题，但没有把总工作量统一，交替工作时列式混乱……"></textarea>
-            </div>
-            <div class="training-field full">
-              <label for="wrongSolution">正确思路 / 关键步骤</label>
-              <textarea id="wrongSolution" maxlength="800" placeholder="写下下次遇到同类题时，第一步应该怎么做……"></textarea>
-            </div>
-            <div class="training-field">
-              <label for="wrongNextReview">下次复习日期</label>
-              <input id="wrongNextReview" type="date" required>
-            </div>
-            <div class="training-field">
-              <label for="wrongSource">来源</label>
-              <select id="wrongSource">
-                <option>纸质题目</option>
-                <option>粉笔</option>
-                <option>其他来源</option>
-              </select>
-            </div>
-          </div>
-          <button class="training-save" type="submit">保存重点错题</button>
-          <p class="training-message" id="wrongMessage" role="status" aria-live="polite" hidden></p>
-        </form>
-      </div>
+            <details class="training-more-details">
+              <summary>补充题型、具体卡点和正确思路（选填）</summary>
+              <div class="training-form-grid">
+                <div class="training-field">
+                  <label for="wrongCategory">二级题型</label>
+                  <select id="wrongCategory" disabled><option value="">先选择模块</option></select>
+                </div>
+                <div class="training-field">
+                  <label for="wrongKnowledge">三级知识点</label>
+                  <select id="wrongKnowledge" disabled><option value="">先选二级题型</option></select>
+                </div>
+                <div class="training-field full">
+                  <label for="wrongCause">具体卡在哪里？</label>
+                  <textarea id="wrongCause" maxlength="600" placeholder="知道是工程问题，但交替工作时不会列式……"></textarea>
+                </div>
+                <div class="training-field full">
+                  <label for="wrongSolution">正确思路 / 关键步骤</label>
+                  <textarea id="wrongSolution" maxlength="800" placeholder="写下下次遇到同类题，第一步应该怎么做……"></textarea>
+                </div>
+                <div class="training-field">
+                  <label for="wrongReviewDateDetail">下次复习日期</label>
+                  <input id="wrongReviewDateDetail" type="date">
+                </div>
+                <div class="training-field">
+                  <label for="wrongSource">来源</label>
+                  <select id="wrongSource"><option>纸质题目</option><option>粉笔</option><option>其他来源</option></select>
+                </div>
+                <div class="training-field full">
+                  <label for="wrongDateDetail">做题日期</label>
+                  <input id="wrongDateDetail" type="date">
+                </div>
+              </div>
+            </details>
+            <button class="training-save wrong-save-button" type="submit">收录，安排复习</button>
+            <p class="training-message" id="wrongMessage" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+      </details>
 
       <div class="training-section-head">
         <h2>复习清单</h2>
         <p>到期错题优先处理，未掌握的可以明天再复习。</p>
       </div>
-      <div class="training-filter-panel wrong-filter-panel">
-        <div class="training-filter-grid">
-          <div class="training-field">
-            <label for="wrongFilterModule">行测模块</label>
-            <select id="wrongFilterModule"><option value="">全部模块</option></select>
-          </div>
-          <div class="training-field">
-            <label for="wrongFilterStatus">复习状态</label>
-            <select id="wrongFilterStatus">
-              <option value="active">待复习</option>
-              <option value="due">已到期</option>
-              <option value="mastered">已掌握</option>
-              <option value="all">全部</option>
-            </select>
-          </div>
+      <div class="wrong-filter-bar">
+        <div class="wrong-filter-pills" role="group" aria-label="错题筛选">
+          <button type="button" class="wrong-filter-pill is-active" data-wrong-status="due">今天要复习</button>
+          <button type="button" class="wrong-filter-pill" data-wrong-status="active">待复习</button>
+          <button type="button" class="wrong-filter-pill" data-wrong-status="mastered">已掌握</button>
+          <button type="button" class="wrong-filter-pill" data-wrong-status="all">全部</button>
+        </div>
+        <select id="wrongFilterStatus" class="visually-hidden" aria-label="复习状态">
+          <option value="due" selected>今天要复习</option><option value="active">待复习</option><option value="mastered">已掌握</option><option value="all">全部</option>
+        </select>
+        <div class="training-field wrong-module-filter">
+          <label for="wrongFilterModule">按模块查看</label>
+          <select id="wrongFilterModule"><option value="">全部模块</option></select>
         </div>
       </div>
       <div class="wrong-question-list" id="wrongQuestionList">

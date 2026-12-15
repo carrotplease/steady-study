@@ -437,8 +437,11 @@ function beginEdit(record) {
   $('trainingSource').value = record.source || '纸质题目';
   $('trainingTotal').value = record.total ?? '';
   $('trainingCorrect').value = record.correct ?? '';
-  $('trainingWrong').value = record.wrong ?? '';
+  $('trainingHasUnanswered').checked = Number(record.unanswered || 0) > 0;
+  $('trainingUnanswered').value = Number(record.unanswered || 0);
+  $('trainingUnansweredWrap').hidden = !$('trainingHasUnanswered').checked;
   $('trainingDuration').value = record.durationSeconds ? (record.durationSeconds / 60) : '';
+  updateQuickCalculation();
   $('trainingNotes').value = record.notes || '';
   $('trainingSubmitButton').textContent = '保存修改';
   $('cancelTrainingEdit').hidden = false;
@@ -450,10 +453,16 @@ function resetTrainingForm() {
   editingId = null;
   form.reset();
   dateInput.value = localDateISO();
+  $('trainingDateDetail').value = dateInput.value;
+  $('trainingHasUnanswered').checked = false;
+  $('trainingUnanswered').value = '0';
+  $('trainingUnansweredWrap').hidden = true;
   moduleSelect.value = '';
   refreshTrainingTaxonomy();
   $('trainingSource').value = '纸质题目';
-  $('trainingSubmitButton').textContent = '保存这组训练';
+  $('trainingType').value = '专项练习';
+  $('trainingSubmitButton').textContent = '保存训练记录';
+  updateQuickCalculation();
   $('cancelTrainingEdit').hidden = true;
 }
 
@@ -463,6 +472,31 @@ function readInteger(id, label) {
     throw new Error(`${label}请填写不小于 0 的整数。`);
   }
   return value;
+}
+
+function updateQuickCalculation() {
+  const totalRaw = $('trainingTotal').value;
+  const correctRaw = $('trainingCorrect').value;
+  const hasUnanswered = $('trainingHasUnanswered').checked;
+  $('trainingUnansweredWrap').hidden = !hasUnanswered;
+  const unansweredRaw = hasUnanswered ? $('trainingUnanswered').value : '0';
+  if (totalRaw === '' || correctRaw === '') {
+    $('trainingCalculation').textContent = '填写题数后，系统自动计算错题数和正确率。';
+    $('trainingCalculation').dataset.kind = 'info';
+    return;
+  }
+  const total = Number(totalRaw), correct = Number(correctRaw), unanswered = Number(unansweredRaw || 0);
+  const wrong = total - correct - unanswered;
+  if (!Number.isInteger(total) || !Number.isInteger(correct) || !Number.isInteger(unanswered) ||
+      total < 1 || correct < 0 || unanswered < 0 || wrong < 0) {
+    $('trainingCalculation').textContent = '请检查题数：答对数与未答数不能超过总题数。';
+    $('trainingCalculation').dataset.kind = 'error';
+    return;
+  }
+  const answered = total - unanswered;
+  const accuracy = answered ? Math.round(correct / answered * 100) : null;
+  $('trainingCalculation').dataset.kind = 'success';
+  $('trainingCalculation').textContent = `自动计算：错题 ${wrong} 道 · 未答 ${unanswered} 道 · 正确率 ${accuracy === null ? '—' : accuracy + '%'}`;
 }
 
 async function upsertImmediateReview(session) {
@@ -500,16 +534,18 @@ form.addEventListener('submit', async (event) => {
 
     const total = readInteger('trainingTotal', '总题数');
     const correct = readInteger('trainingCorrect', '正确数');
-    const wrong = readInteger('trainingWrong', '错误数');
-    const durationMinutes = Number($('trainingDuration').value || 0);
+    const unanswered = $('trainingHasUnanswered').checked
+      ? readInteger('trainingUnanswered', '未答数')
+      : 0;
+    const wrong = total - correct - unanswered;
+    const durationRaw = $('trainingDuration').value.trim();
+    const durationMinutes = durationRaw === '' ? 0 : Number(durationRaw);
 
     if (total <= 0) throw new Error('总题数至少为 1。');
     if (!Number.isFinite(durationMinutes) || durationMinutes < 0) {
       throw new Error('用时请填写不小于 0 的分钟数。');
     }
-
-    const unanswered = total - correct - wrong;
-    if (unanswered < 0) throw new Error('正确数与错误数之和不能超过总题数。');
+    if (wrong < 0) throw new Error('答对数与未答数之和不能超过总题数。');
     const category = topicById(categorySelect.value);
     const knowledge = topicById(knowledgeSelect.value);
     const freeTopic = $('trainingTopicNote').value.trim();
@@ -566,6 +602,13 @@ moduleSelect.addEventListener('change', () => {
   refreshTrainingTaxonomy();
 });
 categorySelect.addEventListener('change', () => fillKnowledgeSelect(categorySelect.value));
+['trainingTotal', 'trainingCorrect', 'trainingUnanswered'].forEach(id => {
+  $(id).addEventListener('input', updateQuickCalculation);
+});
+$('trainingHasUnanswered').addEventListener('change', updateQuickCalculation);
+$('trainingDateDetail').addEventListener('change', () => {
+  if ($('trainingDateDetail').value) dateInput.value = $('trainingDateDetail').value;
+});
 
 $('trainingFilterModule').addEventListener('change', () => {
   renderFilterCategories();
@@ -715,7 +758,11 @@ async function initialize() {
 
   renderSubjects();
   dateInput.value = localDateISO();
+  $('trainingDateDetail').value = dateInput.value;
+  $('trainingUnanswered').value = '0';
+  $('trainingUnansweredWrap').hidden = true;
   $('trainingSource').value = '纸质题目';
+  updateQuickCalculation();
   renderFilterCategories();
   renderTopicManagerParent();
 
