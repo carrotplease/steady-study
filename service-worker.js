@@ -1,4 +1,7 @@
-const CACHE_NAME = 'steady-forward-v2';
+const IS_PREVIEW_PATH = self.location.pathname.includes('/preview/');
+// Share the existing v1 cache namespace in preview so the currently deployed legacy
+// service worker does not delete preview assets when it next activates.
+const CACHE_NAME = IS_PREVIEW_PATH ? 'steady-forward-v1' : 'steady-forward-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -22,8 +25,12 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith('steady-forward-') && key !== CACHE_NAME)
-          .map(key => caches.delete(key))
+        keys.filter(key =>
+          !IS_PREVIEW_PATH &&
+          key.startsWith('steady-forward-') &&
+          key !== CACHE_NAME &&
+          key !== 'steady-forward-v1'
+        ).map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
