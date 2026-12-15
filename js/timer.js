@@ -1,4 +1,4 @@
-import { SUBJECTS } from './study-store.js';
+import { SUBJECTS, STORES, getAllRecords } from './study-store.js';
 const $ = id => document.getElementById(id);
 const PREVIEW = location.pathname.includes('/preview/');
 const KEY = PREVIEW ? 'steady-study-preview-practice-timer-v1' : 'steady-study-practice-timer-v1';
@@ -18,10 +18,20 @@ function fmt(seconds){
 }
 async function todayModuleSeconds(moduleId) {
   try {
-    const rows = await (await import('./study-store.js')).getAllRecords((await import('./study-store.js')).STORES.sessions);
+    const rows = await getAllRecords(STORES.sessions);
     const today = new Date(); const date = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
     return rows.filter(row=>row.date===date&&row.moduleId===moduleId).reduce((sum,row)=>sum+Number(row.durationSeconds||0),0);
   } catch { return 0; }
+}
+let todayTotalCache = 0;
+let lastTodayRefresh = 0;
+async function refreshTodayTotal(){
+  const now=Date.now();
+  if(now-lastTodayRefresh<15000)return;
+  lastTodayRefresh=now;
+  todayTotalCache=await todayModuleSeconds(state.moduleId);
+  const node=$('timerTodayTotal');
+  if(node)node.textContent=\`${Math.floor(todayTotalCache/60)} 分钟\`;
 }
 function render(){
   const seconds=elapsed();
