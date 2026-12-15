@@ -224,3 +224,5 @@
 .preview-flag[hidden] { display: none; }
 
 /* Preview deployment trigger: 2026-12-15 */
+
+/* Retry Pages deployment after github-pages environment rule update. */
