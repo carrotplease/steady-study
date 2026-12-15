@@ -688,9 +688,12 @@ $('addTopicButton').addEventListener('click', async () => {
   }
 });
 
-tabButtons.forEach(button => {
-  button.addEventListener('click', () => switchPage(button.dataset.pageTarget));
-});
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-page-target]');
+  if (!button || !document.querySelector('.app-tabs')?.contains(button)) return;
+  event.preventDefault();
+  switchPage(button.dataset.pageTarget);
+}, true);
 
 $('cancelTrainingEdit').addEventListener('click', () => {
   resetTrainingForm();
