@@ -8,7 +8,7 @@ export const LEGACY_DAILY_KEY = IS_PREVIEW_PATH ? 'steady-forward-preview-record
 export const DB_NAME = IS_PREVIEW_PATH ? 'steady-study-preview-db' : 'steady-study-db';
 export const DB_VERSION = 1;
 export const BACKUP_SCHEMA_VERSION = 1;
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.7.1';
 
 export const STORES = Object.freeze({
   sessions: 'practiceSessions',

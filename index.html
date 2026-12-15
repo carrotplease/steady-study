@@ -199,6 +199,25 @@
       <div class="weekly-focus-pills" id="homeWeeklyFocusModules"><span>数量关系</span><span>资料分析</span></div>
     </section>
 
+      <div class="home-section-head">
+        <h2>模块练习计时</h2>
+        <p>开始练习时启动，暂停或结束后会保留本次用时。</p>
+      </div>
+      <section class="practice-timer" aria-label="模块练习计时器">
+        <div class="timer-topline"><span id="timerModuleName">选择练习模块</span><span id="timerStatus">尚未开始</span></div>
+        <div class="timer-display" id="practiceTimerDisplay" aria-live="off">00:00:00</div>
+        <div class="timer-controls">
+          <select id="timerModuleSelect" aria-label="计时模块">
+            <option value="quantitative">数量关系</option><option value="data-analysis">资料分析</option>
+            <option value="verbal">言语理解</option><option value="logic">判断推理</option>
+            <option value="politics">政治理论</option><option value="general-knowledge">常识判断</option>
+          </select>
+          <button type="button" class="timer-primary" id="timerStartButton">开始计时</button>
+          <button type="button" class="timer-secondary" id="timerPauseButton" disabled>暂停</button>
+          <button type="button" class="timer-secondary" id="timerFinishButton" disabled>结束并带入记录</button>
+        </div>
+        <p class="timer-hint" id="timerHint">计时会在切换页面、锁屏或刷新后继续；结束后自动带入训练记录。</p>
+      </section>
     <section class="overview" aria-label="今日进度">
       <div class="card progress-card">
         <div>
@@ -348,25 +367,6 @@
       </div>
       <div class="training-module-overview" id="trainingModuleOverview"></div>
 
-      <div class="training-section-head">
-        <h2>模块练习计时</h2>
-        <p>开始练习时启动，暂停或结束后会保留本次用时。</p>
-      </div>
-      <section class="practice-timer" aria-label="模块练习计时器">
-        <div class="timer-topline"><span id="timerModuleName">选择练习模块</span><span id="timerStatus">尚未开始</span></div>
-        <div class="timer-display" id="practiceTimerDisplay" aria-live="off">00:00:00</div>
-        <div class="timer-controls">
-          <select id="timerModuleSelect" aria-label="计时模块">
-            <option value="quantitative">数量关系</option><option value="data-analysis">资料分析</option>
-            <option value="verbal">言语理解</option><option value="logic">判断推理</option>
-            <option value="politics">政治理论</option><option value="general-knowledge">常识判断</option>
-          </select>
-          <button type="button" class="timer-primary" id="timerStartButton">开始计时</button>
-          <button type="button" class="timer-secondary" id="timerPauseButton" disabled>暂停</button>
-          <button type="button" class="timer-secondary" id="timerFinishButton" disabled>结束并带入记录</button>
-        </div>
-        <p class="timer-hint" id="timerHint">计时会在切换页面、锁屏或刷新后继续；结束后自动带入训练记录。</p>
-      </section>
       <div class="training-section-head">
         <h2>记录一组训练</h2>
         <p>做完一组题后填写，通常一分钟左右。</p>

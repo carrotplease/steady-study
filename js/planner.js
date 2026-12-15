@@ -303,13 +303,22 @@ function renderWeeklyFocus(focus) {
   if (homeRoot) {
     homeRoot.replaceChildren();
     (focus?.modules || ['quantitative','data-analysis']).forEach((moduleId,index) => {
-      const pill=document.createElement('span');
-      pill.className=index===0?'focus-pill focus-primary':'focus-pill';
-      pill.textContent=subjectName(moduleId);
-      homeRoot.appendChild(pill);
+      const card=document.createElement('article');
+      card.className='home-focus-module';
+      const title=document.createElement('strong');
+      title.textContent=subjectName(moduleId);
+      const label=document.createElement('small');
+      label.textContent=index===0?'本周重点一':'本周重点二';
+      const action=document.createElement('button');
+      action.type='button';
+      action.className='home-focus-start';
+      action.dataset.focusModule=moduleId;
+      action.textContent='开始本模块计时';
+      card.append(label,title,action);
+      homeRoot.appendChild(card);
     });
   }
-  if ($('homeWeeklyFocusHint')) $('homeWeeklyFocusHint').textContent = (focus?.modules || ['quantitative','data-analysis']).map(subjectName).join(' + ');
+  if ($('homeWeeklyFocusHint')) $('homeWeeklyFocusHint').textContent = focus?.reason || '本周重点模块会根据训练表现定期调整。';
 }
 
 function renderPlan() {

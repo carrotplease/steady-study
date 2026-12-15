@@ -61,6 +61,18 @@ $('timerModuleSelect').addEventListener('change',()=>{
   state.moduleId=$('timerModuleSelect').value;state.elapsed=0;state.status='idle';persist();render();
 });
 $('timerStartButton').addEventListener('click',start);
+document.addEventListener('click',event=>{
+  const action=event.target.closest('[data-focus-module]');
+  if(!action)return;
+  const moduleId=action.dataset.focusModule;
+  if(['running','paused'].includes(state.status)&&state.moduleId!==moduleId){
+    pause();
+  }
+  $('timerModuleSelect').value=moduleId;
+  $('timerModuleSelect').dispatchEvent(new Event('change',{bubbles:true}));
+  start();
+  $('practiceTimerDisplay').scrollIntoView({behavior:'smooth',block:'center'});
+});
 $('timerPauseButton').addEventListener('click',pause);
 $('timerFinishButton').addEventListener('click',finish);
 window.addEventListener('pagehide',persist);
