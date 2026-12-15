@@ -253,10 +253,17 @@ function renderPlan() {
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = 'plan-action';
-      toggle.textContent = task.status === 'done' ? '撤销完成' : '标记完成';
-      toggle.addEventListener('click', () => updateTask(task, task.status === 'done'
-        ? { status: 'planned', doneAt: null }
-        : { status: 'done', doneAt: new Date().toISOString() }));
+      if (task.source === 'wrong-review') {
+        toggle.textContent = '到错题页反馈结果';
+        toggle.addEventListener('click', () => {
+          document.querySelector('[data-page-target="wrong"]')?.click();
+        });
+      } else {
+        toggle.textContent = task.status === 'done' ? '撤销完成' : '标记完成';
+        toggle.addEventListener('click', () => updateTask(task, task.status === 'done'
+          ? { status: 'planned', doneAt: null }
+          : { status: 'done', doneAt: new Date().toISOString() }));
+      }
       actions.appendChild(toggle);
 
       if (task.status !== 'done') {
