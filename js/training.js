@@ -688,13 +688,6 @@ $('addTopicButton').addEventListener('click', async () => {
   }
 });
 
-document.addEventListener('click', event => {
-  const button = event.target.closest('[data-page-target]');
-  if (!button || !document.querySelector('.app-tabs')?.contains(button)) return;
-  event.preventDefault();
-  switchPage(button.dataset.pageTarget);
-}, true);
-
 $('cancelTrainingEdit').addEventListener('click', () => {
   resetTrainingForm();
   showMessage('已取消修改。', 'info');

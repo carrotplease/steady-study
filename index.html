@@ -948,6 +948,38 @@
       renderAll();
     })();
   </script>
+  <script>
+    // Keep primary navigation independent from feature modules.
+    (() => {
+      const pageIds = {
+        home: 'homePage',
+        training: 'trainingPage',
+        plan: 'planPage',
+        wrong: 'wrongPage',
+        mine: 'minePage'
+      };
+      const tabs = document.querySelector('.app-tabs');
+      if (!tabs) return;
+      tabs.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-page-target]');
+        if (!button || !tabs.contains(button)) return;
+        const target = button.dataset.pageTarget;
+        const targetId = pageIds[target];
+        const targetPage = targetId && document.getElementById(targetId);
+        if (!targetPage) return;
+        event.preventDefault();
+        Object.entries(pageIds).forEach(([name, id]) => {
+          const page = document.getElementById(id);
+          if (page) page.hidden = name !== target;
+        });
+        tabs.querySelectorAll('[data-page-target]').forEach((tab) => {
+          tab.setAttribute('aria-current', tab.dataset.pageTarget === target ? 'page' : 'false');
+        });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (target === 'training') window.dispatchEvent(new CustomEvent('app:pagechange', { detail: { pageName: target } }));
+      });
+    })();
+  </script>
   <script type="module" src="./js/training.js"></script>
   <script type="module" src="./js/planner.js"></script>
   <script type="module" src="./js/dashboard.js"></script>
