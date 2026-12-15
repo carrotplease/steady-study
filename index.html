@@ -168,10 +168,10 @@
     </header>
 
     <nav class="app-tabs" aria-label="主导航">
-      <button class="app-tab" type="button" data-page-target="home" aria-current="page">首页</button>
-      <button class="app-tab" type="button" data-page-target="training" aria-current="false">训练</button>
-      <button class="app-tab" type="button" data-page-target="plan" aria-current="false">计划复盘</button>
-      <button class="app-tab" type="button" data-page-target="wrong" aria-current="false">重点错题</button>
+      <button class="app-tab" type="button" data-page-target="home" aria-current="page"><span class="tab-icon">⌂</span><span>首页</span></button>
+      <button class="app-tab" type="button" data-page-target="training" aria-current="false"><span class="tab-icon">▤</span><span>训练</span></button>
+      <button class="app-tab" type="button" data-page-target="plan" aria-current="false"><span class="tab-icon">▦</span><span>计划</span></button>
+      <button class="app-tab" type="button" data-page-target="wrong" aria-current="false"><span class="tab-icon">↻</span><span>错题</span></button>
     </nav>
 
     <div id="homePage">
@@ -205,6 +205,23 @@
         <div class="section-kicker">LAST 7 DAYS</div>
         <div class="big"><span id="weekCount">0</span><span style="font-size:13px;color:#929b91;font-weight:550"> / 7</span></div>
         <div class="small">完成至少 4 项的天数<br>看趋势，不和别人比较。</div>
+      </div>
+    </section>
+
+    <section class="overall-card" aria-label="备考总进度">
+      <div class="overall-head">
+        <div><span class="overall-kicker">YOUR STUDY JOURNEY</span><h2>备考总进度</h2><p>只统计真实记录，不用一个虚假的百分比评价掌握程度。</p></div>
+        <span class="overall-mark">持续积累</span>
+      </div>
+      <div class="overall-main">
+        <div class="overall-progress-copy"><strong id="overallRate">—</strong><span>累计计划执行率</span></div>
+        <div class="overall-track" role="progressbar" aria-label="累计计划执行率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallTrack"><span id="overallBar"></span></div>
+        <div class="overall-counts"><span><b id="overallDone">0</b> 项已完成</span><span><b id="overallDue">0</b> 项已安排</span></div>
+      </div>
+      <div class="overall-stats">
+        <div><strong id="overallQuestions">0</strong><span>累计练习题数</span></div>
+        <div><strong id="overallAccuracy">—</strong><span>累计正确率</span></div>
+        <div><strong id="overallSessions">0</strong><span>训练记录</span></div>
       </div>
     </section>
 
@@ -878,5 +895,6 @@
   </script>
   <script type="module" src="./js/training.js"></script>
   <script type="module" src="./js/planner.js"></script>
+  <script type="module" src="./js/dashboard.js"></script>
 </body>
 </html>

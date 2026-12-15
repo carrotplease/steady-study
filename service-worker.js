@@ -1,4 +1,4 @@
-// 0.5.0 preview UI refresh: force installed preview clients to update cached HTML, CSS and modules.
+// 0.6.0 dashboard and fixed bottom navigation.
 const IS_PREVIEW_PATH = self.location.pathname.includes('/preview/');
 // Share the existing v1 cache namespace in preview so the currently deployed legacy
 // service worker does not delete preview assets when it next activates.
@@ -12,6 +12,7 @@ const APP_SHELL = [
   './js/topic-catalog.js',
   './js/training.js',
   './js/planner.js',
+  './js/dashboard.js',
   './icon-192.png',
   './icon-512.png'
 ];
