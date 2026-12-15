@@ -204,8 +204,9 @@
         <p>开始练习时启动，暂停或结束后会保留本次用时。</p>
       </div>
       <section class="practice-timer" aria-label="模块练习计时器">
-        <div class="timer-topline"><span id="timerModuleName">选择练习模块</span><span id="timerStatus">尚未开始</span></div>
-        <div class="timer-display" id="practiceTimerDisplay" aria-live="off">00:00:00</div>
+        <div class="timer-topline"><span class="timer-module-chip" id="timerModuleName">选择练习模块</span><span class="timer-status-chip" id="timerStatus">尚未开始</span></div>
+        <div class="timer-display-wrap"><div class="timer-display-inner"><span class="timer-caption">FOCUS TIME</span><div class="timer-display" id="practiceTimerDisplay" aria-live="off">00:00:00</div><span class="timer-subline" id="timerSubline">本次专注时长</span></div></div>
+        <div class="timer-session-meta"><div class="timer-meta-item"><strong id="timerTodayTotal">0 分钟</strong><span>今日累计计时</span></div><div class="timer-meta-item"><strong id="timerSessionState">等待开始</strong><span>当前计时状态</span></div></div>
         <div class="timer-controls">
           <select id="timerModuleSelect" aria-label="计时模块">
             <option value="quantitative">数量关系</option><option value="data-analysis">资料分析</option>

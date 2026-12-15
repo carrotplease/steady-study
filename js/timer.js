@@ -16,6 +16,13 @@ function fmt(seconds){
   const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
   return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
 }
+async function todayModuleSeconds(moduleId) {
+  try {
+    const rows = await (await import('./study-store.js')).getAllRecords((await import('./study-store.js')).STORES.sessions);
+    const today = new Date(); const date = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    return rows.filter(row=>row.date===date&&row.moduleId===moduleId).reduce((sum,row)=>sum+Number(row.durationSeconds||0),0);
+  } catch { return 0; }
+}
 function render(){
   const seconds=elapsed();
   $('practiceTimerDisplay').textContent=fmt(seconds);
@@ -27,7 +34,9 @@ function render(){
   $('timerFinishButton').disabled=!['running','paused'].includes(state.status);
   $('timerModuleSelect').disabled=['running','paused'].includes(state.status);
   $('timerModuleSelect').value=state.moduleId||'quantitative';
-  $('timerHint').textContent=state.status==='finished'?'本次用时已带入下方训练记录；保存训练后会累计到该模块。':'计时保存在本机；切换页面、锁屏或刷新后不会清零。';
+  $('timerHint').textContent=state.status==='finished'?'本次用时已带入训练记录；填写题量并保存后会计入模块统计。':'计时保存在本机；切换页面、锁屏或刷新后不会清零。';
+  $('timerSessionState').textContent=state.status==='running'?'专注进行中':state.status==='paused'?'已暂停':state.status==='finished'?'待保存':'等待开始';
+  todayModuleSeconds(state.moduleId).then(value=>$('timerTodayTotal').textContent=`${Math.floor(value/60)} 分钟`);
 }
 function start(){
   if(state.status==='running')return;

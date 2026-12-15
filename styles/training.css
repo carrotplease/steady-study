@@ -1322,3 +1322,40 @@ body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 @media (max-width:390px) {
   .weekly-focus-home .weekly-focus-pills { grid-template-columns:1fr; }
 }
+
+/* 0.7.2: hidden page state must always win over page layout declarations */
+#homePage[hidden], #trainingPage[hidden], #planPage[hidden], #wrongPage[hidden], #minePage[hidden],
+.workspace-page[hidden], .training-page[hidden] { display:none !important; }
+
+/* A more informative, calmer stopwatch panel */
+.practice-timer { position:relative; overflow:hidden; padding:20px; border:1px solid #dce8dc;
+  background:radial-gradient(circle at 50% 0%,#e8f2e8 0,#f6f8f2 46%,#fffefa 100%); }
+.practice-timer:before { content:""; position:absolute; width:190px; height:190px; border:1px solid rgba(100,145,112,.12);
+  border-radius:50%; top:48px; left:50%; transform:translateX(-50%); pointer-events:none; }
+.timer-topline { position:relative; z-index:1; align-items:center; }
+.timer-module-chip { display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border-radius:99px;
+  background:#e3eee3; color:#426d4c; font-size:12px; font-weight:750; }
+.timer-module-chip:before { content:""; width:7px; height:7px; border-radius:50%; background:#6b9a73; }
+.timer-status-chip { padding:6px 10px; border-radius:99px; background:#fffefa; border:1px solid #e2e8df; color:#748176; font-size:10px; }
+.timer-display-wrap { position:relative; z-index:1; width:184px; height:184px; margin:18px auto 15px; display:grid; place-items:center;
+  border-radius:50%; background:conic-gradient(#7eaa83 0deg,#d9e7d8 100deg,#edf2e9 360deg); padding:7px;
+  box-shadow:0 8px 24px rgba(71,105,76,.09); }
+.timer-display-inner { width:100%; height:100%; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:#fffefa; box-shadow:inset 0 0 0 1px rgba(115,150,118,.12); }
+.timer-caption { margin-bottom:6px; color:#89978a; font-size:10px; letter-spacing:.12em; }
+.timer-display { margin:0; font-size:34px; letter-spacing:.02em; color:#294c36; font-variant-numeric:tabular-nums; }
+.timer-subline { margin-top:6px; color:#829184; font-size:10px; }
+.timer-controls { position:relative; z-index:1; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+.timer-controls select { grid-column:1/-1; border:1px solid #dfe8dd; border-radius:12px; background:#fffefa; padding:0 12px; }
+.timer-controls button { min-height:43px; border-radius:13px; }
+.timer-primary { box-shadow:0 4px 10px rgba(59,126,83,.16); }
+.timer-hint { position:relative; z-index:1; text-align:center; margin-top:12px; }
+.timer-session-meta { position:relative; z-index:1; display:grid; grid-template-columns:repeat(2,1fr); gap:9px; margin:14px 0; }
+.timer-meta-item { padding:10px 12px; border:1px solid rgba(217,229,216,.9); border-radius:12px; background:rgba(255,255,255,.68); }
+.timer-meta-item strong { display:block; color:#426c4d; font-size:15px; font-variant-numeric:tabular-nums; }
+.timer-meta-item span { display:block; margin-top:3px; color:#89958a; font-size:10px; }
+@media (min-width:800px) {
+ .practice-timer { max-width:720px; }
+ .timer-display-wrap { width:200px; height:200px; }
+ .timer-display { font-size:38px; }
+}
