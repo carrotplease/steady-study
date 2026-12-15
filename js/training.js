@@ -670,37 +670,3 @@ async function initialize() {
 }
 
 initialize();
-
-$('exportAllBtn').addEventListener('click', async () => {
-  try {
-    const payload = await exportBackup();
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `稳稳向前-完整备份-${localDateISO()}.json`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showMessage('完整备份已导出，记得保存到其他位置。', 'success');
-  } catch (error) {
-    showMessage(`导出失败：${error.message || '请稍后重试'}`, 'error');
-  }
-});
-
-$('importAllBtn').addEventListener('click', () => $('importAllFile').click());
-$('importAllFile').addEventListener('change', async event => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  try {
-    const payload = JSON.parse(await file.text());
-    if (!window.confirm('导入会合并备份中的数据。同一条记录不会重复导入，已有记录不会被覆盖。继续吗？')) return;
-    await importBackup(payload);
-    showMessage('完整备份已合并。页面即将刷新，以重新载入每日记录。', 'success');
-    window.setTimeout(() => window.location.reload(), 800);
-  } catch (error) {
-    showMessage(`导入失败，未完成恢复：${error.message || '文件格式错误'}`, 'error');
-  } finally {
-    event.target.value = '';
-  }
-});
-
