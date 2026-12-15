@@ -194,6 +194,11 @@
       </div>
     </section>
 
+    <section class="weekly-focus-home" aria-label="本周重点模块">
+      <div><span class="overall-kicker">WEEKLY FOCUS</span><h2>本周重点突破</h2><p id="homeWeeklyFocusHint">数量关系 + 资料分析</p></div>
+      <div class="weekly-focus-pills" id="homeWeeklyFocusModules"><span>数量关系</span><span>资料分析</span></div>
+    </section>
+
     <section class="overview" aria-label="今日进度">
       <div class="card progress-card">
         <div>
@@ -224,6 +229,7 @@
         <div><strong id="overallQuestions">0</strong><span>累计练习题数</span></div>
         <div><strong id="overallAccuracy">—</strong><span>累计正确率</span></div>
         <div><strong id="overallSessions">0</strong><span>训练记录</span></div>
+        <div><strong id="overallStudyTime">0m</strong><span>累计学习时长</span></div>
       </div>
     </section>
 
@@ -393,7 +399,7 @@
             <button class="training-save" id="trainingSubmitButton" type="submit">保存训练记录</button>
             <button class="training-cancel" id="cancelTrainingEdit" type="button" hidden>取消修改</button>
           </div>
-          <details class="training-more-details">
+          <details class="training-more-details" id="trainingMoreDetails">
             <summary>更多信息（题型、用时、复盘备注）</summary>
             <div class="training-form-grid">
               <div class="training-field">

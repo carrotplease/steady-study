@@ -1296,3 +1296,15 @@ body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   .weekly-focus-card { align-items:flex-start; flex-direction:column; }
   .weekly-focus-pills { flex-direction:row; }
 }
+
+.overall-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.weekly-focus-home { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:16px 0 22px; padding:15px 17px;
+  border:1px solid #e2eade; border-radius:18px; background:#f5f8f3; }
+.weekly-focus-home h2 { margin:4px 0; font-size:16px; }
+.weekly-focus-home p { margin:0; color:var(--muted); font-size:11px; }
+.weekly-focus-home .weekly-focus-pills { flex-direction:row; flex-wrap:wrap; }
+@media (max-width:390px) {
+  .overall-stats { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:12px; }
+  .overall-stats > div:nth-child(3) { border-left:0; }
+  .weekly-focus-home { align-items:flex-start; flex-direction:column; }
+}

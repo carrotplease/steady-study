@@ -299,6 +299,17 @@ function renderWeeklyFocus(focus) {
     root.appendChild(pill);
   });
   $('weeklyFocusHint').textContent = focus?.reason || '本周按当前阶段重点安排。';
+  const homeRoot = $('homeWeeklyFocusModules');
+  if (homeRoot) {
+    homeRoot.replaceChildren();
+    (focus?.modules || ['quantitative','data-analysis']).forEach((moduleId,index) => {
+      const pill=document.createElement('span');
+      pill.className=index===0?'focus-pill focus-primary':'focus-pill';
+      pill.textContent=subjectName(moduleId);
+      homeRoot.appendChild(pill);
+    });
+  }
+  if ($('homeWeeklyFocusHint')) $('homeWeeklyFocusHint').textContent = (focus?.modules || ['quantitative','data-analysis']).map(subjectName).join(' + ');
 }
 
 function renderPlan() {
