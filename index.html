@@ -157,6 +157,7 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V10"/><path d="M12 14c-5 0-8-3-8-8 5 0 8 3 8 8Z"/><path d="M12 17c0-4 2.5-7 8-8 0 5-3 8-8 8Z"/></svg></span>
         <span>稳稳向前</span>
+        <span class="preview-flag" id="previewFlag" hidden>预览版</span>
       </div>
       <div class="top-actions">
         <span class="status"><i class="status-dot"></i><span id="onlineLabel">离线可用</span></span>
@@ -423,7 +424,8 @@
   <script>
     (() => {
       'use strict';
-      const STORAGE_KEY = 'steady-forward-records-v1';
+      const IS_PREVIEW_PATH = location.pathname.includes('/preview/');
+      const STORAGE_KEY = IS_PREVIEW_PATH ? 'steady-forward-preview-records-v1' : 'steady-forward-records-v1';
       const TASKS = 6;
       const $ = (id) => document.getElementById(id);
       let records = loadRecords();
