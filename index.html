@@ -316,6 +316,12 @@
       </div>
 
       <div class="training-section-head">
+        <h2>各模块训练概况</h2>
+        <p>按已答题数加权计算正确率，不把未答题算作错误。</p>
+      </div>
+      <div class="training-module-overview" id="trainingModuleOverview"></div>
+
+      <div class="training-section-head">
         <h2>记录一组训练</h2>
         <p>做完一组题后填写，通常一分钟左右。</p>
       </div>
@@ -330,10 +336,20 @@
               <label for="trainingModule">行测模块</label>
               <select id="trainingModule" required></select>
             </div>
+            <div class="training-field">
+              <label for="trainingCategory">二级题型</label>
+              <select id="trainingCategory" disabled>
+                <option value="">先选择行测模块</option>
+              </select>
+            </div>
+            <div class="training-field">
+              <label for="trainingKnowledge">三级知识点（选填）</label>
+              <select id="trainingKnowledge" disabled>
+                <option value="">先选择二级题型</option>
+              </select>
+            </div>
             <div class="training-field full">
-              <label for="trainingTopic">题型 / 知识点</label>
-              <input id="trainingTopic" type="text" maxlength="80" placeholder="例如：工程问题 / 合作完工">
-              <p class="training-help">可以填写二级题型、三级知识点，暂时不熟悉分类时也可以留空。</p>
+              <p class="training-help">目录可以根据你的教材和实际刷题内容自行增补、改名或停用。现有目录只是可编辑的起始框架。</p>
             </div>
             <div class="training-field">
               <label for="trainingType">训练方式</label>
@@ -382,13 +398,70 @@
       </div>
 
       <div class="training-section-head">
-        <h2>最近训练记录</h2>
-        <p>显示最近 12 组，数据保存在当前设备。</p>
+        <h2>训练记录</h2>
+        <p>支持按模块、题型和日期筛选，修改或删除误录数据。</p>
+      </div>
+      <div class="training-filter-panel">
+        <div class="training-filter-grid">
+          <div class="training-field">
+            <label for="trainingFilterModule">行测模块</label>
+            <select id="trainingFilterModule"><option value="">全部模块</option></select>
+          </div>
+          <div class="training-field">
+            <label for="trainingFilterCategory">二级题型</label>
+            <select id="trainingFilterCategory"><option value="">全部题型</option></select>
+          </div>
+          <div class="training-field">
+            <label for="trainingFilterFrom">开始日期</label>
+            <input id="trainingFilterFrom" type="date">
+          </div>
+          <div class="training-field">
+            <label for="trainingFilterTo">结束日期</label>
+            <input id="trainingFilterTo" type="date">
+          </div>
+        </div>
+        <div class="training-filter-footer">
+          <span id="trainingFilterCount">显示全部训练记录</span>
+          <button type="button" id="resetTrainingFilters">重置筛选</button>
+        </div>
       </div>
       <div class="training-records" id="trainingRecords" aria-live="polite">
         <p class="training-empty">正在读取本机训练记录……</p>
       </div>
 
+      <details class="training-taxonomy-manager">
+        <summary>
+          <span><strong>管理三级知识点目录</strong><small>新增题型、添加知识点、调整名称或停用旧目录</small></span>
+          <span class="taxonomy-summary-mark">＋</span>
+        </summary>
+        <div class="taxonomy-manager-body">
+          <div class="training-form-grid">
+            <div class="training-field">
+              <label for="topicManageModule">所属模块</label>
+              <select id="topicManageModule"></select>
+            </div>
+            <div class="training-field">
+              <label for="topicManageLevel">新增层级</label>
+              <select id="topicManageLevel">
+                <option value="2">二级题型</option>
+                <option value="3">三级知识点</option>
+              </select>
+            </div>
+            <div class="training-field full">
+              <label for="topicManageParent">所属二级题型（新增三级知识点时选择）</label>
+              <select id="topicManageParent" disabled><option value="">请先选择模块</option></select>
+            </div>
+            <div class="training-field full">
+              <label for="topicManageName">目录名称</label>
+              <input id="topicManageName" type="text" maxlength="50" placeholder="例如：交替工作">
+            </div>
+          </div>
+          <button type="button" class="training-save taxonomy-add-button" id="addTopicButton">添加到目录</button>
+          <p class="training-message" id="taxonomyMessage" role="status" aria-live="polite" hidden></p>
+          <div class="taxonomy-tree" id="topicTreeList"></div>
+          <p class="training-help">停用只会隐藏该目录项，不会删除历史训练记录。已保存的历史记录仍保留原分类名称。</p>
+        </div>
+      </details>
       <div class="training-section-head">
         <h2>完整数据备份</h2>
         <p>包含每日执行、训练记录，以及以后新增的计划和错题数据。</p>
