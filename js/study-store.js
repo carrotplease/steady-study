@@ -3,8 +3,9 @@
  * Browser-only IndexedDB store. No network calls and no user data is written to the repository.
  * The legacy localStorage key is intentionally read-only here.
  */
-export const LEGACY_DAILY_KEY = 'steady-forward-records-v1';
-export const DB_NAME = 'steady-study-db';
+const IS_PREVIEW_PATH = Boolean(globalThis.location?.pathname.includes('/preview/'));
+export const LEGACY_DAILY_KEY = IS_PREVIEW_PATH ? 'steady-forward-preview-records-v1' : 'steady-forward-records-v1';
+export const DB_NAME = IS_PREVIEW_PATH ? 'steady-study-preview-db' : 'steady-study-db';
 export const DB_VERSION = 1;
 export const BACKUP_SCHEMA_VERSION = 1;
 export const APP_VERSION = '0.2.0';
